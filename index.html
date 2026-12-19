@@ -1,0 +1,3530 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>賞2026一抹紅霞・迎2027雲彩飛揚｜太平雲梯 歲末立體動畫邀請卡</title>
+  <meta name="description" content="誠摯邀請！2026.12.31 (四) 14:00–18:00 嘉義梅山・太平雲梯 雲梯入口廣場｜雲朵茶會・彩繪福燈・歲末音樂會。打開 3D 立體動畫電子邀請卡，一起賞一抹紅霞、迎雲彩飛揚！" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="賞2026一抹紅霞・迎2027雲彩飛揚｜太平雲梯 歲末立體動畫邀請卡" />
+  <meta property="og:description" content="2026.12.31 (四) 14:00–18:00 太平雲梯 雲梯入口廣場｜雲朵茶會・彩繪福燈・歲末音樂會，誠摯邀請您共賞今年最後一抹紅霞！" />
+  <meta property="og:image" content="https://megain8627868.github.io/taiping-sunset-card/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1c1527;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #card-app {
+      --cream: #fffaf0;
+      --cream-soft: rgba(255, 250, 240, 0.90);
+      --cream-muted: rgba(255, 244, 228, 0.72);
+      --gold: #f5c66b;
+      --panel-bg: rgba(34, 25, 42, 0.74);
+      --panel-border: rgba(255, 236, 208, 0.22);
+      --font-serif: "Songti TC", "Noto Serif TC", "PMingLiU", "Hiragino Mincho ProN", Georgia, serif;
+      --font-sans: "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      position: fixed;
+      inset: 0;
+      color: var(--cream);
+      font-family: var(--font-sans);
+      background: radial-gradient(ellipse at 50% 34%, #523b52 0%, #2e2238 56%, #181322 100%);
+      transition: background 0.6s ease;
+    }
+
+    #card-app.mood-day {
+      background: radial-gradient(ellipse at 50% 34%, #4f4460 0%, #2f2842 56%, #1a1628 100%);
+    }
+
+    #card-app.mood-sunset {
+      background: radial-gradient(ellipse at 50% 34%, #563a4f 0%, #302238 56%, #181322 100%);
+    }
+
+    #card-app.mood-dusk {
+      background: radial-gradient(ellipse at 50% 34%, #402b4b 0%, #231932 56%, #130e1e 100%);
+    }
+
+    #card-app.mood-night {
+      background: radial-gradient(ellipse at 50% 34%, #272344 0%, #17142b 56%, #0d0b19 100%);
+    }
+
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #gl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #gl-canvas.dragging { cursor: grabbing; }
+    #gl-canvas.hovering-item { cursor: pointer; }
+
+    /* Loading Screen */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(circle at 50% 42%, #4a3548 0%, #221a2d 78%);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    }
+
+    #loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .fold-icon {
+      width: 78px;
+      height: 78px;
+      animation: foldFloat 1.8s ease-in-out infinite;
+    }
+
+    @keyframes foldFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+
+    .fold-flap {
+      transform-origin: 36px 48px;
+      animation: foldOpen 1.55s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+    }
+
+    @keyframes foldOpen {
+      0% { transform: scaleY(0.25); opacity: 0.72; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    #loading-screen h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 4vw, 28px);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--cream);
+    }
+
+    #loading-screen p {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: var(--cream-muted);
+    }
+
+    /* WebGL Fallback */
+    #fallback-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, #483348 0%, #1c1626 80%);
+    }
+
+    #fallback-screen.visible { display: flex; }
+
+    .fallback-card {
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      border-radius: 22px;
+      background: rgba(32, 24, 40, 0.92);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .fallback-hero {
+      width: 100%;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 236, 208, 0.25);
+    }
+
+    .fallback-card h1 {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 21px;
+      color: var(--cream);
+    }
+
+    .fallback-card p {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--cream-muted);
+      line-height: 1.6;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: clamp(14px, 2.4vw, 22px) clamp(16px, 3vw, 28px);
+    }
+
+    .brand-block {
+      pointer-events: auto;
+      max-width: 470px;
+    }
+
+    .location-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(34, 24, 42, 0.68);
+      border: 1px solid rgba(245, 198, 107, 0.42);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    .location-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .title-main {
+      margin: 9px 0 4px;
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 3.4vw, 30px);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      color: var(--cream);
+      text-shadow: 0 2px 16px rgba(15, 10, 22, 0.65);
+    }
+
+    .title-logo-hud {
+      display: block;
+      width: clamp(230px, 34vw, 348px);
+      height: auto;
+      margin: 10px 0 6px;
+      filter: drop-shadow(0 3px 14px rgba(15, 10, 22, 0.7));
+    }
+
+    .loading-logo {
+      width: min(260px, 68vw);
+      height: auto;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.45));
+    }
+
+    .invite-logo-img {
+      display: block;
+      width: min(270px, 82%);
+      height: auto;
+      margin: 6px 0 8px;
+    }
+
+    .prototype-note {
+      margin: 0;
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      line-height: 1.45;
+      color: var(--cream-muted);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    .top-tools {
+      pointer-events: auto;
+      position: relative;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .menu-trigger-btn {
+      appearance: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel-bg);
+      color: var(--cream);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .menu-trigger-btn:hover,
+    .menu-trigger-btn.open {
+      background: rgba(56, 41, 66, 0.92);
+      border-color: rgba(245, 198, 107, 0.65);
+      color: var(--gold);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .menu-trigger-btn:active {
+      transform: scale(0.95);
+    }
+
+    .menu-trigger-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .tools-dropdown {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      min-width: 214px;
+      padding: 6px;
+      border-radius: 16px;
+      background: rgba(29, 21, 38, 0.94);
+      border: 1px solid rgba(245, 198, 107, 0.28);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px) scale(0.97);
+      transform-origin: top right;
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.18s ease;
+    }
+
+    .tools-dropdown.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .menu-item {
+      appearance: none;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--cream);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 244, 224, 0.1);
+    }
+
+    .menu-item svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.88;
+    }
+
+    .menu-item .menu-label {
+      flex: 1;
+    }
+
+    .menu-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 244, 224, 0.1);
+      color: var(--cream-muted);
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .menu-item.active {
+      color: var(--gold);
+    }
+
+    .menu-item.active .menu-pill {
+      background: rgba(245, 198, 107, 0.22);
+      color: var(--gold);
+    }
+
+    .menu-divider {
+      height: 1px;
+      margin: 4px 8px;
+      background: rgba(255, 240, 215, 0.12);
+    }
+
+    /* Bottom HUD */
+    .hud-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px clamp(16px, 2.8vw, 24px);
+    }
+
+    .mood-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12px;
+      color: var(--cream-soft);
+    }
+
+    .mood-bar label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .mood-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: clamp(110px, 24vw, 180px);
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #98d2ff 0%, #f9be7c 32%, #e87a6c 66%, #4b4a8a 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .mood-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 10px rgba(245, 198, 107, 0.75);
+      cursor: pointer;
+    }
+
+    .mood-label-tag {
+      min-width: 64px;
+      text-align: right;
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .action-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .cta-primary {
+      appearance: none;
+      border: 1px solid rgba(255, 232, 185, 0.52);
+      background: linear-gradient(135deg, #e56d49 0%, #d44d38 60%, #b73b32 100%);
+      color: #fffaf4;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 11px 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(212, 77, 56, 0.42), inset 0 1px 0 rgba(255, 248, 230, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .cta-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 32px rgba(229, 109, 73, 0.5);
+    }
+
+    .cta-secondary {
+      appearance: none;
+      border: 1px solid var(--panel-border);
+      background: var(--panel-bg);
+      color: var(--cream);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 11px 17px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .cta-secondary:hover {
+      border-color: rgba(245, 198, 107, 0.55);
+      background: rgba(54, 40, 64, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .wish-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(245, 198, 107, 0.24);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Floating 3D Leaf Popover */
+    #leaf-popover {
+      position: fixed;
+      z-index: 35;
+      width: min(285px, calc(100vw - 32px));
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(34, 25, 42, 0.93);
+      border: 1px solid rgba(245, 198, 107, 0.48);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+      pointer-events: auto;
+      opacity: 0;
+      transform: translate(-50%, -100%) translateY(-12px) scale(0.95);
+      visibility: hidden;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    }
+
+    #leaf-popover.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -100%) translateY(-16px) scale(1);
+    }
+
+    .popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .popover-leaf-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--cream-soft);
+    }
+
+    .leaf-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px 10px 2px 10px;
+      display: inline-block;
+    }
+
+    .popover-close {
+      background: transparent;
+      border: none;
+      color: var(--cream-muted);
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 4px;
+    }
+
+    .popover-wish-text {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--cream);
+      word-break: break-word;
+    }
+
+    .popover-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--cream-muted);
+    }
+
+    /* Slide-over Sheets */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(14, 10, 22, 0.50);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .sheet-backdrop.open { opacity: 1; visibility: visible; }
+
+    .sheet-panel {
+      position: fixed;
+      z-index: 45;
+      right: 16px;
+      bottom: 16px;
+      width: min(410px, calc(100vw - 32px));
+      max-height: min(82vh, 660px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      background: rgba(31, 23, 39, 0.95);
+      border: 1px solid rgba(255, 236, 208, 0.22);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px) scale(0.98);
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+    }
+
+    .sheet-panel.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid rgba(255, 236, 208, 0.12);
+    }
+
+    .sheet-head h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.05em;
+    }
+
+    .sheet-head .subtitle {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--cream-muted);
+    }
+
+    .sheet-close {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 236, 208, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--cream-soft);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sheet-close:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .sheet-body {
+      padding: 18px 20px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 7px; }
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--cream-soft);
+    }
+
+    .field-label-row .en {
+      font-size: 12px;
+      color: var(--cream-muted);
+      margin-left: 6px;
+    }
+
+    .char-counter {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 236, 208, 0.20);
+      background: rgba(18, 12, 24, 0.65);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 11px 13px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .text-area { resize: none; min-height: 88px; line-height: 1.55; }
+
+    .text-input:focus, .text-area:focus {
+      border-color: rgba(245, 198, 107, 0.78);
+      box-shadow: 0 0 0 3px rgba(245, 198, 107, 0.16);
+    }
+
+    .text-input::placeholder, .text-area::placeholder {
+      color: rgba(255, 244, 228, 0.38);
+    }
+
+    .leaf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .leaf-option {
+      appearance: none;
+      border: 1px solid rgba(255, 236, 208, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--cream-soft);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+      text-align: left;
+      font-family: var(--font-sans);
+    }
+
+    .leaf-option:hover { background: rgba(255, 255, 255, 0.09); }
+
+    .leaf-option.selected {
+      border-color: var(--gold);
+      background: rgba(245, 198, 107, 0.15);
+      color: var(--cream);
+      box-shadow: 0 0 0 1px rgba(245, 198, 107, 0.38);
+    }
+
+    .leaf-swatch-img {
+      width: 34px;
+      height: 22px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.38));
+    }
+
+    .leaf-option-text { display: flex; flex-direction: column; line-height: 1.25; }
+    .leaf-option-text strong { font-size: 13px; font-weight: 600; }
+    .leaf-option-text span { font-size: 12px; color: var(--cream-muted); }
+
+    .submit-wish-btn { width: 100%; justify-content: center; padding: 13px 18px; font-size: 14px; }
+
+    .wish-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .wish-item {
+      padding: 13px 14px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 236, 208, 0.12);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .wish-item:hover {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(245, 198, 107, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .wish-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .wish-item-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--cream-muted);
+    }
+
+    .wish-item-mine {
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(245, 198, 107, 0.2);
+      color: var(--gold);
+    }
+
+    .wish-item-delete {
+      background: transparent;
+      border: none;
+      color: rgba(255, 244, 228, 0.48);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .wish-item-delete:hover {
+      color: #ff9a8b;
+      background: rgba(255, 154, 139, 0.14);
+    }
+
+    .wish-item-text {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--cream);
+      word-break: break-word;
+    }
+
+    .wish-item-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--cream-muted);
+    }
+
+    /* Official Invitation & Program Sheet Styles */
+    .invite-hero-box {
+      padding: 15px 16px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255, 248, 236, 0.96), rgba(246, 238, 226, 0.94));
+      color: #1d3b59;
+      border: 1px solid rgba(245, 198, 107, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .invite-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #277369;
+      margin-bottom: 6px;
+    }
+
+    .invite-slogan {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.38;
+      letter-spacing: 0.06em;
+      color: #1d3b59;
+      margin: 0 0 8px;
+    }
+
+    .invite-slogan .yr { color: #c9402e; }
+
+    .invite-meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 10px 0;
+      padding: 10px 0;
+      border-top: 1px solid rgba(29, 59, 89, 0.15);
+      border-bottom: 1px solid rgba(29, 59, 89, 0.15);
+    }
+
+    .invite-date-big {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1d3b59;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .invite-place-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #277369;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .invite-prose {
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #2c4660;
+    }
+
+    .program-section-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin: 4px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 14px;
+      border-left: 2px solid rgba(245, 198, 107, 0.35);
+    }
+
+    .tl-group-label {
+      font-size: 12px;
+      color: #9dd4cb;
+      margin: 2px 0 -2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tl-sunset-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(229, 109, 73, 0.25);
+      border: 1px solid rgba(229, 109, 73, 0.55);
+      color: #ffb899;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .tl-item {
+      position: relative;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 236, 208, 0.1);
+    }
+
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 13px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #277369;
+      border: 2px solid var(--gold);
+    }
+
+    .tl-item.highlight::before {
+      background: #e56d49;
+      box-shadow: 0 0 8px rgba(229, 109, 73, 0.75);
+    }
+
+    .tl-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tl-time {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      min-width: 82px;
+    }
+
+    .tl-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--cream);
+    }
+
+    .tl-desc {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--cream-muted);
+      line-height: 1.45;
+    }
+
+    .notice-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .notice-tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(157, 212, 203, 0.45);
+      color: #bfe8e1;
+      background: rgba(39, 115, 105, 0.22);
+    }
+
+    .notice-tag.solid {
+      background: #277369;
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .inviters-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 236, 208, 0.12);
+      font-size: 12px;
+      line-height: 1.75;
+      color: var(--cream-soft);
+    }
+
+    .inviters-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .jingyao-stamp {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+    }
+
+    .orgs-footer {
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--cream-muted);
+      border-top: 1px solid rgba(255, 236, 208, 0.1);
+      padding-top: 10px;
+    }
+
+    .title-main .yr { color: #ff9c7a; }
+
+    #toast {
+      position: fixed;
+      bottom: 124px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 50;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(36, 26, 44, 0.94);
+      border: 1px solid rgba(245, 198, 107, 0.55);
+      color: var(--cream);
+      font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #toast.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #open-prompt {
+      position: fixed;
+      left: 50%;
+      bottom: 132px;
+      transform: translateX(-50%);
+      z-index: 25;
+      pointer-events: auto;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #open-prompt.visible { opacity: 1; visibility: visible; }
+
+    @media (max-width: 640px) {
+      .hud-top { gap: 8px; }
+      .brand-block { max-width: calc(100% - 54px); }
+      .sheet-panel { right: 10px; left: 10px; bottom: 10px; width: auto; max-height: 82vh; }
+    }
+  </style>
+</head>
+<body>
+  <div id="card-app">
+    <div id="loading-screen" role="status" aria-live="polite">
+      <svg class="fold-icon" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 48L36 60L62 48L36 36L10 48Z" fill="#FFF2DC" fill-opacity="0.22" stroke="#F5C66B" stroke-width="1.5"/>
+        <g class="fold-flap">
+          <path d="M12 46L36 16L60 46L36 36L12 46Z" fill="#FFFAF0" fill-opacity="0.18" stroke="#FFFAF0" stroke-width="1.5"/>
+          <path d="M22 41C29 31 43 31 50 41" stroke="#F5C66B" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="36" cy="27" r="4" fill="#F5C66B" fill-opacity="0.9"/>
+        </g>
+      </svg>
+      <img id="loading-logo-img" class="loading-logo" alt="賞2026一抹紅霞・迎2027雲彩飛揚" />
+      <h1>正在折好卡片</h1>
+      <p>Folding the card…</p>
+    </div>
+
+    <div id="fallback-screen">
+      <div class="fallback-card">
+        <div class="location-pill" style="margin-bottom:14px;">
+          <span class="location-dot"></span>
+          <span>嘉義梅山 · 太平雲梯</span>
+        </div>
+        <img id="fallback-hero-img" class="fallback-hero" alt="太平雲梯歲末夕陽立體邀請卡主視覺" />
+        <h1>這台裝置無法顯示 3D 卡片</h1>
+        <p>This device cannot show the 3D card.<br />您仍可於下方瀏覽完整活動流程與邀請資訊。</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button class="cta-primary" id="fallback-invite-btn" type="button">📜 查看活動流程與邀請</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="stage-wrap">
+      <canvas id="gl-canvas" aria-label="太平雲梯 歲末夕陽立體動畫邀請卡 3D 互動畫面"></canvas>
+    </div>
+
+    <header class="hud-top">
+      <div class="brand-block">
+        <div class="location-pill">
+          <span class="location-dot"></span>
+          <span>誠摯邀請 INVITATION</span>
+          <span style="opacity:0.55;">|</span>
+          <span>2026.12.31 (四) 14:00–18:00</span>
+        </div>
+        <h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">賞2026一抹紅霞・迎2027雲彩飛揚</h1>
+        <img id="hud-title-logo" class="title-logo-hud" alt="賞2026一抹紅霞・迎2027雲彩飛揚" />
+        <p class="prototype-note">
+          嘉義梅山 · 太平雲梯 雲梯入口廣場 ｜ 雲朵茶會・彩繪福燈・歲末音樂會
+        </p>
+      </div>
+
+      <div class="top-tools" id="top-tools">
+        <button class="menu-trigger-btn" id="btn-menu-toggle" type="button" title="工具選單" aria-label="開啟工具選單" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="2"/>
+            <circle cx="12" cy="12" r="2"/>
+            <circle cx="19" cy="12" r="2"/>
+          </svg>
+        </button>
+        <div class="tools-dropdown" id="tools-menu" role="menu" aria-label="卡片工具選單">
+          <button class="menu-item" id="btn-fold" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-4 10 4-10 4-10-4z"/><path d="M2 17l10 4 10-4"/><path d="M2 12l10 4 10-4"/></svg>
+            <span class="menu-label" id="fold-btn-text">合起卡片</span>
+          </button>
+          <button class="menu-item" id="btn-reset" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="menu-label">重設視角</span>
+          </button>
+          <button class="menu-item" id="btn-firework" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg>
+            <span class="menu-label">放煙火</span>
+          </button>
+          <div class="menu-divider" role="separator"></div>
+          <button class="menu-item" id="btn-bgm" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span class="menu-label">竹韻環境音</span>
+            <span class="menu-pill" id="bgm-btn-text">關</span>
+          </button>
+          <button class="menu-item active" id="btn-sound" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span class="menu-label">互動音效</span>
+            <span class="menu-pill" id="sound-btn-text">開</span>
+          </button>
+          <button class="menu-item" id="btn-gyro" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span class="menu-label">體感視差</span>
+            <span class="menu-pill" id="gyro-btn-text">關</span>
+          </button>
+          <div class="menu-divider" role="separator"></div>
+          <button class="menu-item" id="btn-snapshot" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="menu-label">收藏賀卡</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="open-prompt">
+      <button class="cta-primary" id="btn-open-center" type="button">
+        ✦ 打開立體邀請卡 · Open Card
+      </button>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <footer class="hud-bottom">
+      <div class="mood-bar">
+        <label for="sunset-slider">
+          <span>☀ 活動時刻</span>
+        </label>
+        <input id="sunset-slider" class="mood-slider" type="range" min="0" max="100" value="25" aria-label="預覽14:00至18:00活動天色" />
+        <span class="mood-label-tag" id="mood-tag">17:20 紅霞夕照</span>
+      </div>
+
+      <div class="action-dock">
+        <button class="cta-primary" id="btn-open-invite" type="button">
+          <span>📜 活動流程與邀請</span>
+        </button>
+      </div>
+    </footer>
+
+    <div class="sheet-backdrop" id="sheet-backdrop"></div>
+
+    <!-- Official Invitation & Program Sheet -->
+    <section class="sheet-panel" id="invite-sheet" aria-label="誠摯邀請與活動流程">
+      <div class="sheet-head">
+        <div>
+          <h2>誠摯邀請 · 活動流程</h2>
+          <span class="subtitle">INVITATION &amp; PROGRAM · 2026.12.31 (四)</span>
+        </div>
+        <button class="sheet-close" data-close-sheet type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="sheet-body">
+        <div class="invite-hero-box">
+          <div class="invite-eyebrow">誠摯邀請 · INVITATION</div>
+          <img id="invite-title-logo" class="invite-logo-img" alt="賞2026一抹紅霞・迎2027雲彩飛揚" />
+          <div class="invite-meta-grid">
+            <span class="invite-date-big">2026.12.31 <span style="font-size:13px;font-weight:600;">(四) 14:00～18:00</span></span>
+            <span class="invite-place-pill">📍 太平雲梯 雲梯入口廣場</span>
+          </div>
+          <p class="invite-prose">
+            謹訂於 2026 年 12 月 31 日（星期四）下午 2 時，假太平雲梯 雲梯入口廣場舉辦<strong>「雲朵茶會・彩繪福燈｜歲末音樂會」</strong>。<br />
+            邀您在雲梯上，送別今年最後一抹紅霞。敬請 撥冗蒞臨。
+          </p>
+        </div>
+
+        <div>
+          <div class="program-section-title">
+            <span>活動流程 PROGRAM</span>
+            <span class="tl-sunset-badge">☀ 日落約 17:20</span>
+          </div>
+          <div class="timeline">
+            <div class="tl-item highlight">
+              <div class="tl-row"><span class="tl-time">14:00 – 14:30</span><span class="tl-name">活動報到</span></div>
+            </div>
+
+            <div class="tl-group-label"><span>午後 同時進行</span></div>
+            <div class="tl-item">
+              <div class="tl-row"><span class="tl-time">14:30 – 16:30</span><span class="tl-name">彩繪福燈手作體驗</span></div>
+              <p class="tl-desc">3 位彩繪老師現場指導・額滿為止</p>
+            </div>
+            <div class="tl-item">
+              <div class="tl-row"><span class="tl-time">14:30 – 16:30</span><span class="tl-name">雲朵茶會與祈福</span></div>
+              <p class="tl-desc">司茶人展演・美味茶點限量供應・送完為止</p>
+            </div>
+            <div class="tl-item">
+              <div class="tl-row"><span class="tl-time">15:10 – 15:50</span><span class="tl-name">台灣竹樂團演出 <span style="font-weight:400;font-size:12px;color:#9dd4cb;">第一場</span></span></div>
+            </div>
+
+            <div class="tl-group-label"><span>黃昏 祈福送舊</span></div>
+            <div class="tl-item">
+              <div class="tl-row"><span class="tl-time">16:30 – 17:00</span><span class="tl-name">長官貴賓致詞</span></div>
+            </div>
+            <div class="tl-item highlight">
+              <div class="tl-row"><span class="tl-time">17:00 – 18:00</span><span class="tl-name">祈福送舊</span></div>
+              <p class="tl-desc">17:10 起 台灣竹樂團第二場演出</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="notice-tags">
+          <span class="notice-tag solid">活動免門票 自由入場</span>
+          <span class="notice-tag">上雲梯需另購票</span>
+          <span class="notice-tag">部分座位保留貴賓</span>
+          <span class="notice-tag">雨天備案另行公告</span>
+        </div>
+
+        <div class="inviters-box">
+          <div class="inviters-footer">
+            <div>
+              嘉義縣 縣長 <strong>蔡易餘</strong><br />
+              農業部農村發展及水土保持署南投分署 分署長 <strong>傅桂霖</strong><br />
+              交通部觀光署阿里山國家風景區管理處 處長 <strong>龔峰祥</strong><br />
+              梅山鄉 鄉長 <strong>陳信文</strong><br />
+              梅山鄉太平社區產業合作社 理事主席／<br />
+              梅山鄉太平社區發展協會 理事長 <strong>嚴清雅</strong>
+            </div>
+            <div class="jingyao-stamp">敬邀</div>
+          </div>
+        </div>
+
+        <button type="button" class="cta-primary submit-wish-btn" id="btn-add-calendar">
+          📅 加入行事曆（2026/12/31 14:00–18:00）
+        </button>
+
+        <div class="orgs-footer">
+          交通部觀光署阿里山國家風景區管理處｜有限責任嘉義縣梅山鄉太平社區產業合作社｜嘉義縣梅山鄉太平社區發展協會｜凱韻傳播企業社
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bundled high-resolution key visual layers (works 100% offline & zero CORS issues) -->
+  <script src="./assets_data.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       * 1. Decorative Floating Tea Leaves (echoing the key visual mountain breeze)
+       * =======================================================================*/
+      const BREEZE_LEAVES = [
+        { tex: 'leaf_tea',    x: -0.72, y: 1.72, z: 1.88, scale: 1.06, rotY: 0.35,  rotZ: -0.45, phase: 0.4 },
+        { tex: 'leaf_sprout', x:  2.08, y: 2.98, z: 2.18, scale: 1.02, rotY: -0.40, rotZ:  0.48, phase: 1.5 },
+        { tex: 'leaf_sprout', x: -0.10, y: 2.42, z: 1.94, scale: 0.96, rotY: -0.25, rotZ:  0.28, phase: 2.9 }
+      ];
+
+      /* =========================================================================
+       * 2. Web Audio: Interactive Chimes + Bamboo Orchestra & Mountain Breeze BGM
+       * =======================================================================*/
+      let soundEnabled = true;
+      let bgmEnabled = false;
+      let audioCtx = null;
+      let bgmMasterGain = null;
+      let breezeSource = null;
+      let bgmTimer = null;
+
+      function ensureAudioCtx() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      // Soft wooden bamboo-marimba tone (inspired by 台灣竹樂團!)
+      function playBambooNote(freq, startTime, vol = 0.055, dest = null) {
+        if (!audioCtx) return;
+        const t = Math.max(audioCtx.currentTime, Number.isFinite(startTime) ? startTime : 0, 0.005);
+        const target = dest || audioCtx.destination;
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        const gOver = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        // Characteristic bamboo resonance overtone (~2.76x fundamental, fast decay)
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2.756, t);
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+
+        gOver.gain.setValueAtTime(0.0001, t);
+        gOver.gain.exponentialRampToValueAtTime(vol * 0.24, t + 0.008);
+        gOver.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+
+        osc.connect(g);
+        overtone.connect(gOver);
+        gOver.connect(g);
+        g.connect(target);
+        osc.start(t);
+        overtone.start(t);
+        osc.stop(t + 0.76);
+        overtone.stop(t + 0.18);
+      }
+
+      function playChime(type) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = ensureAudioCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          if (type === 'bridge') {
+            // Ascending bamboo harp arpeggio along the suspension bridge cables!
+            [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0].forEach((f, i) => {
+              playBambooNote(f, now + i * 0.065, 0.038);
+            });
+            return;
+          }
+          if (type === 'firework') {
+            // Soft fairy-sparkle pop + shimmering triad
+            [783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
+              playBambooNote(f, now + i * 0.045, 0.028);
+            });
+            return;
+          }
+          if (type === 'cloud') {
+            [523.25, 659.25].forEach((f, i) => playBambooNote(f, now + i * 0.09, 0.032));
+            return;
+          }
+          if (type === 'sun') {
+            [440.0, 587.33, 880.0].forEach((f, i) => playBambooNote(f, now + i * 0.10, 0.035));
+            return;
+          }
+          if (type === 'elder') {
+            // Warm joyful greeting arpeggio
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playBambooNote(f, now + i * 0.065, 0.042));
+            return;
+          }
+          if (type === 'rhino') {
+            // Resonant grounded horn glint chord
+            [293.66, 440.0, 587.33, 880.0].forEach((f, i) => playBambooNote(f, now + i * 0.07, 0.04));
+            return;
+          }
+          if (type === 'arch' || type === 'tree') {
+            // Festive folk pentatonic sparkle
+            [587.33, 659.25, 880.0, 1174.66].forEach((f, i) => playBambooNote(f, now + i * 0.06, 0.038));
+            return;
+          }
+          if (type === 'tower') {
+            // Crystalline airy mountain signal chime
+            [659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playBambooNote(f, now + i * 0.055, 0.035));
+            return;
+          }
+          const notes = type === 'wish'
+            ? [523.25, 659.25, 783.99, 1046.5]
+            : type === 'plane'
+            ? [587.33, 783.99, 987.77]
+            : type === 'open'
+            ? [392.0, 523.25, 659.25]
+            : [659.25, 523.25];
+          notes.forEach((freq, i) => {
+            playBambooNote(freq, now + i * 0.085, 0.042);
+          });
+        } catch (e) {}
+      }
+
+      // Serene Mountain Breeze + Bamboo Pentatonic Ambient Loop (台灣竹樂團氛圍)
+      const BAMBOO_SCALE = [293.66, 329.63, 392.00, 440.00, 493.88, 587.33, 659.25, 783.99, 880.00];
+      const BAMBOO_PHRASES = [
+        [2, 4, 5, 7],
+        [5, 4, 2, 3],
+        [0, 2, 5, 6, 5],
+        [7, 6, 5, 3, 2],
+        [3, 5, 6, 8]
+      ];
+      let bgmPhraseIdx = 0;
+
+      function startBambooSoundscape() {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        if (!bgmMasterGain) {
+          bgmMasterGain = ctx.createGain();
+          bgmMasterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          bgmMasterGain.connect(ctx.destination);
+        }
+        bgmMasterGain.gain.cancelScheduledValues(ctx.currentTime);
+        bgmMasterGain.gain.setValueAtTime(Math.max(0.0001, bgmMasterGain.gain.value), ctx.currentTime);
+        bgmMasterGain.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 0.9);
+
+        // Soft filtered mountain breeze bed
+        if (!breezeSource) {
+          const bufLen = ctx.sampleRate * 3;
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < bufLen; i++) {
+            const w = Math.random() * 2 - 1;
+            last = (last + 0.02 * w) / 1.02;
+            ch[i] = last * 2.2;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 340;
+          filter.Q.value = 0.7;
+          const bGain = ctx.createGain();
+          bGain.gain.value = 0.045;
+          src.connect(filter);
+          filter.connect(bGain);
+          bGain.connect(bgmMasterGain);
+          src.start();
+          breezeSource = src;
+        }
+
+        function scheduleNextPhrase() {
+          if (!bgmEnabled || !audioCtx) return;
+          const phrase = BAMBOO_PHRASES[bgmPhraseIdx % BAMBOO_PHRASES.length];
+          bgmPhraseIdx++;
+          const now = Math.max(audioCtx.currentTime, 0) + 0.06;
+          phrase.forEach((step, idx) => {
+            const jitter = (Math.random() - 0.5) * 0.08;
+            playBambooNote(BAMBOO_SCALE[step], now + idx * 0.52 + jitter, 0.032 + Math.random() * 0.012, bgmMasterGain);
+          });
+          // Soft low bamboo root drone
+          playBambooNote(BAMBOO_SCALE[0] * 0.5, now + 0.05, 0.024, bgmMasterGain);
+          bgmTimer = setTimeout(scheduleNextPhrase, 3600 + Math.random() * 1400);
+        }
+        clearTimeout(bgmTimer);
+        scheduleNextPhrase();
+      }
+
+      function stopBambooSoundscape() {
+        clearTimeout(bgmTimer);
+        if (audioCtx && bgmMasterGain) {
+          const now = audioCtx.currentTime;
+          bgmMasterGain.gain.cancelScheduledValues(now);
+          bgmMasterGain.gain.setValueAtTime(Math.max(0.0001, bgmMasterGain.gain.value), now);
+          bgmMasterGain.gain.linearRampToValueAtTime(0.0001, now + 0.55);
+        }
+      }
+
+      /* =========================================================================
+       * 3. 3D Matrix Math
+       * =======================================================================*/
+      function mat4Identity() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); }
+
+      function mat4Perspective(fovRad, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovRad / 2);
+        const nf = 1 / (near - far);
+        return new Float32Array([
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) * nf, -1,
+          0, 0, (2 * far * near) * nf, 0
+        ]);
+      }
+
+      function mat4LookAt(eye, center, up) {
+        let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+        let zl = Math.hypot(zx, zy, zz) || 1;
+        zx /= zl; zy /= zl; zz /= zl;
+        let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+        let xl = Math.hypot(xx, xy, xz) || 1;
+        xx /= xl; xy /= xl; xz /= xl;
+        let yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+        return new Float32Array([
+          xx, yx, zx, 0,
+          xy, yy, zy, 0,
+          xz, yz, zz, 0,
+          -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+          -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+          -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+          1
+        ]);
+      }
+
+      function mat4Multiply(a, b) {
+        const out = new Float32Array(16);
+        for (let c = 0; c < 4; c++) {
+          for (let r = 0; r < 4; r++) {
+            out[c * 4 + r] =
+              a[0 * 4 + r] * b[c * 4 + 0] +
+              a[1 * 4 + r] * b[c * 4 + 1] +
+              a[2 * 4 + r] * b[c * 4 + 2] +
+              a[3 * 4 + r] * b[c * 4 + 3];
+          }
+        }
+        return out;
+      }
+
+      function projectPoint(vp, x, y, z, width, height) {
+        const cx = vp[0]*x + vp[4]*y + vp[8]*z + vp[12];
+        const cy = vp[1]*x + vp[5]*y + vp[9]*z + vp[13];
+        const cz = vp[2]*x + vp[6]*y + vp[10]*z + vp[14];
+        const cw = vp[3]*x + vp[7]*y + vp[11]*z + vp[15];
+        if (cw <= 0.001) return null;
+        return { x: ((cx / cw) * 0.5 + 0.5) * width, y: (0.5 - (cy / cw) * 0.5) * height, z: cz / cw };
+      }
+
+      /* =========================================================================
+       * 4. Cardstock Body & Origami Leaf Geometry
+       * =======================================================================*/
+      class MeshBuilder {
+        constructor() { this.pos = []; this.norm = []; this.col = []; this.meta = []; }
+        addTri(a, b, c, color, partType = 0, emissive = 0, phase = 0) {
+          const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+          const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+          let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+          const len = Math.hypot(nx, ny, nz) || 1;
+          nx /= len; ny /= len; nz /= len;
+          [a, b, c].forEach((v) => {
+            this.pos.push(v[0], v[1], v[2]);
+            this.norm.push(nx, ny, nz);
+            this.col.push(color[0], color[1], color[2]);
+            this.meta.push(partType, emissive, phase);
+          });
+        }
+        addQuad(a, b, c, d, color, partType = 0, emissive = 0, phase = 0) {
+          this.addTri(a, b, c, color, partType, emissive, phase);
+          this.addTri(a, c, d, color, partType, emissive, phase);
+        }
+        addBox(cx, cy, cz, sx, sy, sz, color, partType = 0, emissive = 0, phase = 0) {
+          const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+          const p0 = [cx - hx, cy - hy, cz + hz], p1 = [cx + hx, cy - hy, cz + hz];
+          const p2 = [cx + hx, cy + hy, cz + hz], p3 = [cx - hx, cy + hy, cz + hz];
+          const p4 = [cx - hx, cy - hy, cz - hz], p5 = [cx + hx, cy - hy, cz - hz];
+          const p6 = [cx + hx, cy + hy, cz - hz], p7 = [cx - hx, cy + hy, cz - hz];
+          this.addQuad(p0, p1, p2, p3, color, partType, emissive, phase);
+          this.addQuad(p5, p4, p7, p6, color, partType, emissive, phase);
+          this.addQuad(p3, p2, p6, p7, color, partType, emissive, phase);
+          this.addQuad(p4, p5, p1, p0, color, partType, emissive, phase);
+          this.addQuad(p1, p5, p6, p2, color, partType, emissive, phase);
+          this.addQuad(p4, p0, p3, p7, color, partType, emissive, phase);
+        }
+        addLightBead(cx, cy, cz, r, color, partType = 2, emissive = 1.2, phase = 0) {
+          const top = [cx, cy + r, cz], bot = [cx, cy - r, cz];
+          const p0 = [cx + r, cy, cz], p1 = [cx, cy, cz + r], p2 = [cx - r, cy, cz], p3 = [cx, cy, cz - r];
+          this.addTri(top, p0, p1, color, partType, emissive, phase);
+          this.addTri(top, p1, p2, color, partType, emissive, phase);
+          this.addTri(top, p2, p3, color, partType, emissive, phase);
+          this.addTri(top, p3, p0, color, partType, emissive, phase);
+          this.addTri(bot, p1, p0, color, partType, emissive, phase);
+          this.addTri(bot, p2, p1, color, partType, emissive, phase);
+          this.addTri(bot, p3, p2, color, partType, emissive, phase);
+          this.addTri(bot, p0, p3, color, partType, emissive, phase);
+        }
+        build() {
+          return {
+            pos: new Float32Array(this.pos),
+            norm: new Float32Array(this.norm),
+            col: new Float32Array(this.col),
+            meta: new Float32Array(this.meta),
+            count: this.pos.length / 3
+          };
+        }
+      }
+
+      const CARD_W = 6.24;
+      const CARD_H = 3.74;
+
+      function buildCardBodyMesh() {
+        const mb = new MeshBuilder();
+        const cream = [0.98, 0.95, 0.89];
+        const blushFloor = [0.96, 0.91, 0.88];
+        const gold = [0.91, 0.72, 0.36];
+        const shadowMat = [0.14, 0.10, 0.18];
+
+        // Ground shadow mat
+        mb.addBox(0, -0.055, CARD_H * 0.48, CARD_W + 0.9, 0.02, CARD_H + 0.85, shadowMat, 0, 0, 0);
+
+        // Horizontal Base Card Flap (partType = 0)
+        mb.addBox(0, -0.016, CARD_H * 0.5, CARD_W, 0.06, CARD_H, cream, 0, 0, 0);
+        mb.addBox(0, 0.017, CARD_H * 0.5, CARD_W - 0.34, 0.008, CARD_H - 0.32, blushFloor, 0, 0, 0);
+        // Gold inlay border on base flap
+        const tw = 0.03;
+        mb.addBox(0, 0.024, 0.14, CARD_W - 0.24, 0.006, tw, gold, 0, 0.16, 0);
+        mb.addBox(0, 0.024, CARD_H - 0.14, CARD_W - 0.24, 0.006, tw, gold, 0, 0.16, 0);
+        mb.addBox(-(CARD_W * 0.5 - 0.14), 0.024, CARD_H * 0.5, tw, 0.006, CARD_H - 0.24, gold, 0, 0.16, 0);
+        mb.addBox(CARD_W * 0.5 - 0.14, 0.024, CARD_H * 0.5, tw, 0.006, CARD_H - 0.24, gold, 0, 0.16, 0);
+
+        // Delicate pop-up paper-fold base slots / rails (adds authentic paper-craft detail!)
+        [0.54, 1.24, 1.62].forEach((rz) => {
+          mb.addBox(0, 0.024, rz, 5.72, 0.012, 0.032, [0.91, 0.85, 0.78], 0, 0, 0);
+        });
+
+        // Upright Back Card Flap (partType = 1)
+        mb.addBox(0, CARD_H * 0.5, -0.026, CARD_W, CARD_H, 0.048, cream, 1, 0, 0);
+        // Gold frame borders around front sky window (z = +0.016)
+        mb.addBox(0, CARD_H - 0.13, 0.016, CARD_W - 0.24, 0.024, 0.01, gold, 1, 0.18, 0);
+        mb.addBox(0, 0.13, 0.016, CARD_W - 0.24, 0.024, 0.01, gold, 1, 0.18, 0);
+        mb.addBox(-(CARD_W * 0.5 - 0.13), CARD_H * 0.5, 0.016, 0.024, CARD_H - 0.24, 0.01, gold, 1, 0.18, 0);
+        mb.addBox(CARD_W * 0.5 - 0.13, CARD_H * 0.5, 0.016, 0.024, CARD_H - 0.24, 0.01, gold, 1, 0.18, 0);
+
+        // Gold frame borders around outer front cover (z = -0.056, visible when folded closed!)
+        mb.addBox(0, CARD_H - 0.14, -0.056, CARD_W - 0.26, 0.028, 0.01, gold, 1, 0.22, 0);
+        mb.addBox(0, 0.14, -0.056, CARD_W - 0.26, 0.028, 0.01, gold, 1, 0.22, 0);
+        mb.addBox(-(CARD_W * 0.5 - 0.14), CARD_H * 0.5, -0.056, 0.028, CARD_H - 0.26, 0.01, gold, 1, 0.22, 0);
+        mb.addBox(CARD_W * 0.5 - 0.14, CARD_H * 0.5, -0.056, 0.028, CARD_H - 0.26, 0.01, gold, 1, 0.22, 0);
+
+        // Warm twinkling evening bridge fairy lights right along the Taiping Suspension Bridge deck & Y-tower!
+        // Bridge spans x = -2.82 to +0.20, y = 0.22 to 1.23 at z = 1.24
+        const lightWarm = [1.0, 0.84, 0.44];
+        for (let i = 0; i < 18; i++) {
+          const u = i / 17; // 0 (left tower) -> 1 (right Y-tower)
+          const bx = -2.66 + u * 2.42;
+          // Follows the gentle perspective droop of the illustrated bridge deck
+          const by = 0.72 - u * 0.40 - Math.sin(u * Math.PI) * 0.055;
+          mb.addLightBead(bx, by, 1.27, 0.022, lightWarm, 2, 1.35, i * 0.42);
+        }
+        // Subtle tower top warm beacons on left & right illustrated towers
+        mb.addLightBead(-2.65, 0.89, 1.27, 0.024, lightWarm, 2, 1.45, 0.7);
+        mb.addLightBead(-0.08, 1.15, 1.27, 0.028, lightWarm, 2, 1.55, 1.9);
+
+        return mb.build();
+      }
+
+      // Subdivided curved 3D leaf quad mesh (aspect 1024/606 = 1.69) for real hand-painted fluttering tea leaves!
+      function buildTexturedLeafMesh() {
+        const pos = [], uv = [];
+        const nx = 6, ny = 3;
+        const w = 0.42, h = 0.25;
+        function pt(ix, iy) {
+          const u = ix / nx, v = iy / ny;
+          const x = (u - 0.5) * w;
+          const y = (0.5 - v) * h;
+          // Gentle natural arch along leaf length + subtle cup across width
+          const z = Math.sin(u * Math.PI) * 0.032 - Math.abs(v - 0.5) * 0.022;
+          return [x, y, z, u, v];
+        }
+        for (let iy = 0; iy < ny; iy++) {
+          for (let ix = 0; ix < nx; ix++) {
+            const p00 = pt(ix, iy), p10 = pt(ix + 1, iy);
+            const p01 = pt(ix, iy + 1), p11 = pt(ix + 1, iy + 1);
+            [p00, p01, p11, p00, p11, p10].forEach((p) => {
+              pos.push(p[0], p[1], p[2]);
+              uv.push(p[3], p[4]);
+            });
+          }
+        }
+        return { pos: new Float32Array(pos), uv: new Float32Array(uv), count: pos.length / 3 };
+      }
+
+      /* =========================================================================
+       * 5. WebGL Setup & Shaders
+       * =======================================================================*/
+      const canvas = document.getElementById('gl-canvas');
+      const gl = canvas.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true })
+        || canvas.getContext('experimental-webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true });
+
+      const loadingScreen = document.getElementById('loading-screen');
+      const fallbackScreen = document.getElementById('fallback-screen');
+
+      const ASSETS = window.TAIPING_ASSETS || {};
+      if (ASSETS.cover_hero) {
+        document.getElementById('fallback-hero-img').src = ASSETS.cover_hero;
+      }
+      if (ASSETS.title_logo_light) {
+        document.getElementById('hud-title-logo').src = ASSETS.title_logo_light;
+        document.getElementById('loading-logo-img').src = ASSETS.title_logo_light;
+      }
+      if (ASSETS.title_logo) {
+        document.getElementById('invite-title-logo').src = ASSETS.title_logo;
+      }
+      document.querySelectorAll('[data-leaf-preview]').forEach((imgEl) => {
+        const key = 'leaf_' + imgEl.getAttribute('data-leaf-preview');
+        if (ASSETS[key]) imgEl.src = ASSETS[key];
+      });
+
+      // Helper to load an Image from data URI
+      function loadImg(src) {
+        return new Promise((resolve) => {
+          if (!src) { resolve(null); return; }
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => resolve(null);
+          im.src = src;
+        });
+      }
+      let cachedLightLogoImg = null;
+
+      function compileShader(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error('Shader error:', gl.getShaderInfoLog(s));
+          return null;
+        }
+        return s;
+      }
+
+      function createProgram(vsSrc, fsSrc) {
+        const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+        const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+        if (!vs || !fs) return null;
+        const p = gl.createProgram();
+        gl.attachShader(p, vs);
+        gl.attachShader(p, fs);
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+          console.error('Link error:', gl.getProgramInfoLog(p));
+          return null;
+        }
+        return p;
+      }
+
+      const GLSL_PREC = (gl && gl.getShaderPrecisionFormat && gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision > 0)
+        ? 'precision highp float;'
+        : 'precision mediump float;';
+
+      // --- Program 1: Physical Cardstock Frame & Twinkling Bridge Lights ---
+      const CARD_VS = `
+        ${GLSL_PREC}
+        attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol; attribute vec3 aMeta;
+        uniform mat4 uVP; uniform float uOpen;
+        varying vec3 vNorm; varying vec3 vCol; varying vec3 vMeta; varying vec3 vWP;
+        void main() {
+          float pEase = clamp(uOpen, 0.0, 1.0);
+          vec3 wp = aPos;
+          vec3 wn = aNorm;
+          if (aMeta.x > 0.5 && aMeta.x < 1.5) {
+            float theta = mix(1.570796, -0.14, pEase);
+            float c = cos(theta), s = sin(theta);
+            wp = vec3(aPos.x, aPos.y * c - aPos.z * s, aPos.y * s + aPos.z * c);
+            wn = vec3(aNorm.x, aNorm.y * c - aNorm.z * s, aNorm.y * s + aNorm.z * c);
+          } else if (aMeta.x > 1.5) {
+            float pop = smoothstep(0.10, 0.95, pEase);
+            wp = vec3(aPos.x, pEase < 0.06 ? 0.0 : aPos.y * pop, aPos.z + (1.0 - pop) * aPos.y * 0.42);
+          }
+          vWP = wp; vNorm = normalize(wn); vCol = aCol; vMeta = aMeta;
+          gl_Position = uVP * vec4(wp, 1.0);
+        }
+      `;
+
+      const CARD_FS = `
+        ${GLSL_PREC}
+        varying vec3 vNorm; varying vec3 vCol; varying vec3 vMeta; varying vec3 vWP;
+        uniform float uMood; uniform float uTime; uniform float uOpen; uniform float uBridgeWave;
+        void main() {
+          // Evening bridge light beads + interactive golden ripple wave!
+          if (vMeta.x > 1.5) {
+            float waveCenter = -2.85 + (1.0 - uBridgeWave) * 3.35;
+            float waveBoost = uBridgeWave > 0.001 ? exp(-pow((vWP.x - waveCenter) * 2.4, 2.0)) * sin(uBridgeWave * 3.14159) : 0.0;
+            float vis = smoothstep(0.35, 0.92, uOpen) * max(smoothstep(0.18, 0.72, uMood), waveBoost * 1.25);
+            if (vis < 0.02) discard;
+            float tw = 0.75 + 0.25 * sin(uTime * 3.6 + vMeta.z * 5.0);
+            vec3 glowCol = mix(vCol, vec3(1.0, 0.96, 0.76), waveBoost * 0.75);
+            gl_FragColor = vec4(glowCol * (1.15 + 0.35 * tw + waveBoost * 0.9), min(1.0, vis * (tw + waveBoost)));
+            return;
+          }
+          vec3 N = normalize(vNorm);
+          vec3 L = normalize(vec3(-0.25, 0.85, 0.65));
+          float diff = max(dot(N, L), 0.0) * 0.38 + 0.66;
+          // Warm daylight -> cozy twilight cardstock tint
+          vec3 tint = mix(vec3(1.02, 0.99, 0.96), vec3(0.66, 0.60, 0.76), smoothstep(0.30, 1.0, uMood));
+          vec3 col = vCol * diff * tint;
+          if (vMeta.y > 0.01) col += vCol * vMeta.y * 0.4;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      // --- Program 2: Textured 3D Pop-Up Illustration Planes (Key Visual Layers!) ---
+      const PLANE_VS = `
+        ${GLSL_PREC}
+        attribute vec2 aCorner; // (-0.5..0.5, -0.5..0.5)
+        attribute vec2 aUV;
+        uniform mat4 uVP;
+        uniform vec3 uCenter;
+        uniform vec2 uSize;
+        uniform float uRotZ;
+        uniform float uMode; // 0 = backFlap front, 1 = backFlap outer cover, 2 = popUp interior
+        uniform float uOpen;
+        varying vec2 vUV;
+        varying vec3 vWP;
+        void main() {
+          float pEase = clamp(uOpen, 0.0, 1.0);
+          float c = cos(uRotZ), s = sin(uRotZ);
+          vec2 local = aCorner * uSize;
+          vec2 rot = vec2(local.x * c - local.y * s, local.x * s + local.y * c);
+          vec3 p = vec3(uCenter.x + rot.x, uCenter.y + rot.y, uCenter.z);
+
+          if (uMode < 1.5) {
+            // Rotates rigidly with the hinged back card flap
+            float theta = mix(1.570796, -0.14, pEase);
+            float ct = cos(theta), st = sin(theta);
+            p = vec3(p.x, p.y * ct - p.z * st, p.y * st + p.z * ct);
+          } else if (uMode > 2.5) {
+            // Flat horizontal printed greeting inscription on the base card floor!
+            p = vec3(uCenter.x + local.x, uCenter.y, uCenter.z - local.y);
+          } else {
+            // Pops smoothly upward from folded flat inside the greeting card!
+            float pop = smoothstep(0.16, 0.96, pEase);
+            float yFold = pEase < 0.14 ? 0.0 : p.y * pop;
+            float zFold = p.z * mix(0.65, 1.0, pop) + (1.0 - pop) * p.y * 0.24;
+            p = vec3(p.x, yFold, zFold);
+          }
+          vUV = aUV;
+          vWP = p;
+          gl_Position = uVP * vec4(p, 1.0);
+        }
+      `;
+
+      const PLANE_FS = `
+        ${GLSL_PREC}
+        varying vec2 vUV;
+        varying vec3 vWP;
+        uniform sampler2D uTex;
+        uniform float uMood;
+        uniform float uTime;
+        uniform float uAlphaMul;
+        uniform float uIsBackdrop;
+        uniform float uWarmHighlight;
+
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+        void main() {
+          vec4 tex = texture2D(uTex, vUV);
+          float a = tex.a * uAlphaMul;
+          if (a < 0.015) discard;
+          vec3 col = tex.rgb;
+
+          // Mood grading:
+          // uMood = 0.0  -> bright sunlit golden glow
+          // uMood = 0.25 -> 100% pure faithful key-visual artwork colors!
+          // uMood = 0.65 -> warm sunset coral dusk
+          // uMood = 1.00 -> twilight indigo starlight evening
+          float brightBoost = max(0.0, (0.25 - uMood) / 0.25);
+          col = mix(col, col * vec3(1.06, 1.04, 0.98) + vec3(0.04, 0.03, 0.01), brightBoost * 0.7);
+
+          float dusk = clamp((uMood - 0.25) / 0.75, 0.0, 1.0);
+          if (dusk > 0.001) {
+            vec3 duskTint = mix(vec3(1.00, 0.80, 0.74), vec3(0.46, 0.44, 0.72), smoothstep(0.25, 1.0, dusk));
+            // Keep foreground hero mascots & airplane slightly warmer & illuminated in twilight!
+            vec3 targetTint = mix(duskTint, mix(duskTint, vec3(0.95, 0.85, 0.82), 0.48), uWarmHighlight);
+            col *= mix(vec3(1.0), targetTint, dusk);
+            // Warm sunset horizon rim glow on dusk
+            if (uIsBackdrop > 0.5) {
+              // Subtle twinkling stars in upper sky at twilight
+              float starVis = smoothstep(0.45, 0.95, dusk) * smoothstep(0.62, 0.12, vUV.y);
+              if (starVis > 0.01) {
+                vec2 grid = floor(vUV * vec2(84.0, 48.0));
+                vec2 cell = fract(vUV * vec2(84.0, 48.0)) - 0.5;
+                float rnd = hash(grid);
+                if (rnd > 0.945) {
+                  float tw = 0.55 + 0.45 * sin(uTime * (2.2 + rnd * 4.0) + rnd * 35.0);
+                  col += vec3(1.0, 0.96, 0.85) * smoothstep(0.18, 0.02, length(cell)) * tw * starVis * 0.95;
+                }
+              }
+            }
+          }
+
+          gl_FragColor = vec4(col, a);
+        }
+      `;
+
+      // --- Program 3: Spinning Propeller Motion Shimmer ---
+      const PROP_VS = `
+        ${GLSL_PREC}
+        attribute vec2 aCorner;
+        uniform mat4 uVP; uniform vec3 uCenter; uniform float uRadius; uniform float uOpen;
+        varying vec2 vP;
+        void main() {
+          float pEase = clamp(uOpen, 0.0, 1.0);
+          float pop = smoothstep(0.08, 0.96, pEase);
+          vec2 local = aCorner * uRadius * 2.0 * pop;
+          vec3 p = vec3(uCenter.x + local.x * 0.72, (uCenter.y + local.y) * pop, uCenter.z + (1.0 - pop) * uCenter.y * 0.40);
+          vP = aCorner * 2.0;
+          gl_Position = uVP * vec4(p, 1.0);
+        }
+      `;
+
+      const PROP_FS = `
+        ${GLSL_PREC}
+        varying vec2 vP;
+        uniform float uTime;
+        uniform float uOpen;
+        void main() {
+          float r = length(vP);
+          if (r > 1.0 || r < 0.22) discard;
+          float ang = atan(vP.y, vP.x) + uTime * 19.0;
+          float blades = pow(max(0.0, cos(ang * 3.0)), 3.0);
+          float ring = smoothstep(1.0, 0.78, r) * smoothstep(0.22, 0.45, r);
+          float alpha = (blades * 0.34 + 0.08) * ring * smoothstep(0.45, 0.95, uOpen);
+          gl_FragColor = vec4(1.0, 0.95, 0.78, alpha);
+        }
+      `;
+
+      // --- Program 4: Hand-Painted 3D Fluttering Wish Leaves ---
+      const LEAF_VS = `
+        ${GLSL_PREC}
+        attribute vec3 aPos; attribute vec2 aUV;
+        uniform mat4 uVP; uniform vec3 uOffset; uniform float uScale; uniform vec3 uRot; uniform float uOpen; uniform float uTime; uniform float uPhase;
+        varying vec2 vUV;
+        mat3 rotEuler(vec3 r) {
+          float cx = cos(r.x), sx = sin(r.x), cy = cos(r.y), sy = sin(r.y), cz = cos(r.z), sz = sin(r.z);
+          return mat3(cy,0.0,sy, 0.0,1.0,0.0, -sy,0.0,cy) * mat3(1.0,0.0,0.0, 0.0,cx,-sx, 0.0,sx,cx) * mat3(cz,-sz,0.0, sz,cz,0.0, 0.0,0.0,1.0);
+        }
+        void main() {
+          vec3 p = aPos;
+          // Gentle organic breeze ripple along the hand-painted leaf blade
+          p.z += sin(aUV.x * 4.5 + uTime * 3.2 + uPhase) * 0.018 * aUV.x;
+          mat3 R = rotEuler(uRot);
+          float pop = smoothstep(0.20, 0.96, clamp(uOpen, 0.0, 1.0));
+          vec3 local = R * (p * uScale * pop);
+          vec3 wp = vec3(
+            uOffset.x + local.x,
+            (uOffset.y + local.y) * pop,
+            uOffset.z * mix(0.65, 1.0, pop) + local.z + (1.0 - pop) * uOffset.y * 0.24
+          );
+          vUV = aUV;
+          gl_Position = uVP * vec4(wp, 1.0);
+        }
+      `;
+
+      const LEAF_FS = `
+        ${GLSL_PREC}
+        varying vec2 vUV;
+        uniform sampler2D uTex;
+        uniform float uGlow;
+        uniform float uMood;
+        void main() {
+          vec4 tex = texture2D(uTex, vUV);
+          if (tex.a < 0.04) discard;
+          float dusk = clamp((uMood - 0.25) / 0.75, 0.0, 1.0);
+          vec3 duskTint = mix(vec3(1.0), vec3(0.84, 0.74, 0.86), dusk * 0.65);
+          vec3 col = tex.rgb * duskTint + vec3(1.0, 0.90, 0.56) * uGlow * 0.45;
+          gl_FragColor = vec4(col, tex.a);
+        }
+      `;
+
+      // --- Program 5: Floating Golden Sparkle Motes ---
+      const MOTE_VS = `
+        ${GLSL_PREC}
+        attribute vec3 aSeed; uniform mat4 uVP; uniform float uTime; uniform float uOpen;
+        varying float vAlpha;
+        void main() {
+          float pop = smoothstep(0.25, 0.96, clamp(uOpen, 0.0, 1.0));
+          float t = fract(aSeed.y + uTime * (0.045 + aSeed.z * 0.02));
+          float x = (aSeed.x - 0.5) * 5.6 + sin(uTime * 0.8 + aSeed.z * 11.0) * 0.22;
+          float y = (0.35 + t * 2.95) * pop;
+          float z = 0.75 + aSeed.z * 1.75 + cos(uTime * 0.7 + aSeed.x * 9.0) * 0.14;
+          vAlpha = sin(t * 3.14159) * pop * (0.55 + 0.45 * sin(uTime * 3.2 + aSeed.x * 20.0));
+          gl_Position = uVP * vec4(x, y, z, 1.0);
+          gl_PointSize = (3.4 + aSeed.z * 3.6) * pop;
+        }
+      `;
+
+      const MOTE_FS = `
+        ${GLSL_PREC}
+        varying float vAlpha;
+        void main() {
+          float d = length(gl_PointCoord - 0.5);
+          if (d > 0.5) discard;
+          gl_FragColor = vec4(1.0, 0.92, 0.68, smoothstep(0.5, 0.0, d) * vAlpha * 0.82);
+        }
+      `;
+
+      // --- Program 6: Pastel Picture-Book Fireworks, Slipstream & Interactive Stardust Bursts ---
+      const SPARK_VS = `
+        ${GLSL_PREC}
+        attribute vec3 aPos;
+        attribute vec4 aCol;
+        attribute float aSize;
+        uniform mat4 uVP;
+        varying vec4 vCol;
+        void main() {
+          vCol = aCol;
+          gl_Position = uVP * vec4(aPos, 1.0);
+          gl_PointSize = aSize;
+        }
+      `;
+
+      const SPARK_FS = `
+        ${GLSL_PREC}
+        varying vec4 vCol;
+        void main() {
+          vec2 c = gl_PointCoord - 0.5;
+          float d = length(c);
+          if (d > 0.5) discard;
+          float core = smoothstep(0.5, 0.05, d);
+          float glow = pow(core, 1.55);
+          gl_FragColor = vec4(vCol.rgb + vec3(0.20) * core, glow * vCol.a);
+        }
+      `;
+
+      // --- Program 7: Radiant Golden Sunset Halo & Crepuscular Sunbeams (behind sun_sprite!) ---
+      const RAY_VS = `
+        ${GLSL_PREC}
+        attribute vec2 aCorner;
+        uniform mat4 uVP;
+        uniform vec3 uCenter;
+        uniform float uRadius;
+        uniform float uOpen;
+        varying vec2 vP;
+        void main() {
+          float pEase = clamp(uOpen, 0.0, 1.0);
+          float pop = smoothstep(0.16, 0.96, pEase);
+          vec2 local = aCorner * uRadius * 2.0 * pop;
+          vec3 p = vec3(
+            uCenter.x + local.x,
+            (uCenter.y + local.y) * pop,
+            uCenter.z * mix(0.65, 1.0, pop) + (1.0 - pop) * uCenter.y * 0.24
+          );
+          vP = aCorner * 2.0;
+          gl_Position = uVP * vec4(p, 1.0);
+        }
+      `;
+
+      const RAY_FS = `
+        ${GLSL_PREC}
+        varying vec2 vP;
+        uniform float uTime;
+        uniform float uAlpha;
+        uniform float uPulse;
+        void main() {
+          float r = length(vP);
+          if (r > 1.0) discard;
+          float ang = atan(vP.y, vP.x);
+          float rays1 = 0.5 + 0.5 * sin(ang * 10.0 + uTime * 0.22);
+          float rays2 = 0.5 + 0.5 * sin(ang * 6.0 - uTime * 0.16 + 1.2);
+          float rayPattern = mix(rays1, rays2, 0.45);
+          float halo = exp(-r * 2.8) * 0.62;
+          float beam = exp(-r * 1.9) * pow(rayPattern, 1.6) * (0.34 + uPulse * 0.42);
+          float ring = uPulse > 0.01 ? exp(-pow((r - (1.0 - uPulse) * 0.92) * 10.0, 2.0)) * uPulse * 0.55 : 0.0;
+          float edgeFade = smoothstep(1.0, 0.62, r);
+          vec3 col = mix(vec3(1.0, 0.92, 0.68), vec3(1.0, 0.64, 0.44), r * 0.75);
+          gl_FragColor = vec4(col, (halo + beam + ring) * edgeFade * uAlpha);
+        }
+      `;
+
+      // --- Program 8: Floating Warm Painted Sky Lanterns (彩繪福燈) ---
+      const LANTERN_VS = `
+        ${GLSL_PREC}
+        attribute vec2 aCorner;
+        uniform mat4 uVP;
+        uniform vec3 uPos;
+        uniform float uScale;
+        uniform float uTilt;
+        uniform float uOpen;
+        varying vec2 vP;
+        void main() {
+          float pop = smoothstep(0.20, 0.96, clamp(uOpen, 0.0, 1.0));
+          float c = cos(uTilt), s = sin(uTilt);
+          vec2 local = aCorner * vec2(0.24, 0.30) * uScale * pop;
+          vec2 rot = vec2(local.x * c - local.y * s, local.x * s + local.y * c);
+          vec3 p = vec3(
+            uPos.x + rot.x,
+            (uPos.y + rot.y) * pop,
+            uPos.z * mix(0.65, 1.0, pop) + (1.0 - pop) * uPos.y * 0.24
+          );
+          vP = aCorner * 2.0; // -1..1
+          gl_Position = uVP * vec4(p, 1.0);
+        }
+      `;
+
+      const LANTERN_FS = `
+        ${GLSL_PREC}
+        varying vec2 vP;
+        uniform vec3 uTint;
+        uniform float uAlpha;
+        uniform float uFlicker;
+        void main() {
+          // Soft ambient lantern halo + rounded paper-lantern body + warm inner flame
+          float halo = exp(-dot(vP, vP) * 2.4) * 0.42;
+          // Rounded trapezoid lantern silhouette
+          vec2 q = vP * vec2(1.65, 1.45);
+          q.x *= mix(1.22, 0.86, clamp(q.y * 0.5 + 0.5, 0.0, 1.0));
+          float bodyD = length(vec2(q.x, q.y * 0.88));
+          float body = smoothstep(0.66, 0.52, bodyD);
+          float flame = exp(-length(vP - vec2(0.0, -0.18)) * 5.2) * (0.85 + 0.25 * uFlicker);
+          vec3 col = mix(uTint, vec3(1.0, 0.95, 0.72), clamp(flame * 0.95 + 0.15, 0.0, 1.0));
+          float alpha = clamp(halo + body * 0.92, 0.0, 1.0) * uAlpha;
+          if (alpha < 0.015) discard;
+          gl_FragColor = vec4(col * (1.05 + flame * 0.35), alpha);
+        }
+      `;
+
+      /* =========================================================================
+       * 6. Initialize Buffers, Textures & Render Loop
+       * =======================================================================*/
+      let webglReady = false;
+      let cardProg, planeProg, propProg, leafProg, moteProg, sparkProg, rayProg, lanternProg;
+      let cardMesh, leafMesh;
+      let cardBufs = {}, quadBufs = {}, leafBufs = {}, moteBuf, sparkBufs = {};
+      const textures = {};
+      const MOTE_COUNT = 54;
+      const MAX_SPARKS = 480;
+      const sparkParticles = [];
+      const sparkPosArr = new Float32Array(MAX_SPARKS * 3);
+      const sparkColArr = new Float32Array(MAX_SPARKS * 4);
+      const sparkSizeArr = new Float32Array(MAX_SPARKS);
+
+      // Floating Sky Lanterns (彩繪福燈: ambient dusk lanterns + interactive bridge-released lanterns!)
+      const LANTERN_TINTS = [
+        [1.00, 0.64, 0.34],
+        [0.98, 0.48, 0.36],
+        [1.00, 0.78, 0.38],
+        [0.96, 0.56, 0.52]
+      ];
+      const ambientLanterns = Array.from({ length: 7 }, (_, i) => ({
+        x: -2.2 + i * 0.72 + (i % 2) * 0.18,
+        y: 0.45 + ((i * 0.37) % 1) * 2.4,
+        z: 1.05 + (i % 3) * 0.34,
+        speed: 0.11 + (i % 4) * 0.028,
+        scale: 0.62 + (i % 3) * 0.16,
+        phase: i * 1.65,
+        tint: LANTERN_TINTS[i % LANTERN_TINTS.length]
+      }));
+      const burstLanterns = [];
+
+      function spawnBridgeLanterns(count = 3) {
+        for (let i = 0; i < count; i++) {
+          burstLanterns.push({
+            x: -2.1 + i * 0.72 + (Math.random() - 0.5) * 0.25,
+            y: 0.62 + Math.random() * 0.18,
+            z: 1.34 + Math.random() * 0.25,
+            speed: 0.32 + Math.random() * 0.14,
+            scale: 0.78 + Math.random() * 0.22,
+            phase: Math.random() * 6.28,
+            life: 0,
+            maxLife: 6.2 + Math.random() * 1.8,
+            tint: LANTERN_TINTS[(i + Math.floor(Math.random() * 4)) % LANTERN_TINTS.length]
+          });
+        }
+      }
+
+      const PASTEL_FIREWORK_PALETTES = [
+        [[1.00, 0.86, 0.46], [1.00, 0.68, 0.56], [1.00, 0.96, 0.82]], // warm sunset gold & peach
+        [[1.00, 0.64, 0.72], [0.92, 0.72, 1.00], [1.00, 0.94, 0.90]], // sakura pink & lavender
+        [[0.62, 0.86, 1.00], [0.76, 0.96, 0.72], [1.00, 0.94, 0.64]], // pastel sky blue & tea-mint
+        [[1.00, 0.58, 0.44], [1.00, 0.84, 0.42], [1.00, 0.95, 0.84]]  // vermilion red & gold
+      ];
+
+      function spawnSparkBurst(x, y, z, count = 42, paletteIdx = -1, speedScale = 1.0) {
+        const pal = PASTEL_FIREWORK_PALETTES[paletteIdx >= 0 ? paletteIdx % PASTEL_FIREWORK_PALETTES.length : Math.floor(Math.random() * PASTEL_FIREWORK_PALETTES.length)];
+        for (let i = 0; i < count; i++) {
+          if (sparkParticles.length >= MAX_SPARKS) sparkParticles.shift();
+          const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+          const elev = (Math.random() - 0.5) * 0.9;
+          const spd = (0.55 + Math.random() * 0.95) * speedScale;
+          const c = pal[i % pal.length];
+          sparkParticles.push({
+            x, y, z,
+            vx: Math.cos(ang) * Math.cos(elev) * spd,
+            vy: Math.sin(ang) * Math.cos(elev) * spd + 0.35 * speedScale,
+            vz: Math.sin(elev) * spd * 0.45,
+            r: c[0], g: c[1], b: c[2],
+            life: 0,
+            maxLife: 1.15 + Math.random() * 0.85,
+            size: 5.5 + Math.random() * 6.5
+          });
+        }
+      }
+
+      function launchFireworkShow(burstCount = 3) {
+        for (let b = 0; b < burstCount; b++) {
+          setTimeout(() => {
+            if (cardState.open < 0.5) return;
+            const fx = -1.9 + Math.random() * 3.8;
+            const fy = 2.05 + Math.random() * 1.15;
+            const fz = 0.65 + Math.random() * 0.85;
+            spawnSparkBurst(fx, fy, fz, 54, b + Math.floor(Math.random() * 4), 1.05);
+            playChime('firework');
+          }, b * 360);
+        }
+      }
+
+      const camera = {
+        yaw: -0.18,
+        pitch: 0.25,
+        dist: 9.8,
+        targetYaw: -0.18,
+        targetPitch: 0.25,
+        targetDist: 9.8,
+        gyroYaw: 0,
+        gyroPitch: 0,
+        targetGyroYaw: 0,
+        targetGyroPitch: 0,
+        center: [0, 1.62, 1.05]
+      };
+
+      const cardState = {
+        open: 0.0,
+        targetOpen: 0.0,
+        mood: 0.25,
+        targetMood: 0.25,
+        planeHop: 0.0,
+        planeTapCount: 0,
+        cloudBounce: 0.0,
+        sunPulseBoost: 0.0,
+        bridgeWave: 0.0,
+        autoFireworkTimer: 1.5,
+        projectedPlane: null,
+        projectedCloud: null,
+        projectedSun: null,
+        projectedBridge: null,
+        projectedLandmarks: []
+      };
+
+      // 6 Iconic Taiping Village Paper-Craft Pop-Up Standees (1 on left mountain ridge + 5 foreground with cloud cushions)
+      const LANDMARK_STANDEES = [
+        {
+          id: 'tower_art', tex: 'tower_art', layer: 'mountain',
+          x: -2.42, y: 1.56, z: 0.64, w: 0.453, h: 0.82,
+          hasCloud: false, cloudW: 0, cloudH: 0, cloudY: 0, cloudXOff: 0,
+          bobAmp: 0.004, bobSpd: 0.95, swayAmp: 0.008, phase: 1.7,
+          hitRx: 38, hitRy: 58, warmHL: 0.58,
+          sparkOff: [0.0, 0.24], sparkPal: 0, sparkCnt: 32, chime: 'tower', animMode: 'sway',
+          boost: 0.0
+        },
+        {
+          id: 'papercut_arch', tex: 'papercut_arch', layer: 'front',
+          x: -1.96, y: 0.42, z: 2.26, w: 1.51, h: 0.62,
+          hasCloud: true, cloudW: 1.82, cloudH: 0.42, cloudY: 0.14, cloudXOff: 0.0,
+          bobAmp: 0.014, bobSpd: 1.15, swayAmp: 0.010, phase: 0.4,
+          hitRx: 88, hitRy: 44, warmHL: 0.84,
+          sparkOff: [0.0, 0.18], sparkPal: 3, sparkCnt: 34, chime: 'arch', animMode: 'sway',
+          boost: 0.0
+        },
+        {
+          id: 'golden_tree', tex: 'golden_tree', layer: 'front',
+          x: -2.66, y: 0.70, z: 2.66, w: 0.543, h: 1.18,
+          hasCloud: true, cloudW: 0.96, cloudH: 0.29, cloudY: 0.14, cloudXOff: 0.02,
+          bobAmp: 0.014, bobSpd: 1.25, swayAmp: 0.018, phase: 2.8,
+          hitRx: 42, hitRy: 72, warmHL: 0.86,
+          sparkOff: [0.04, 0.34], sparkPal: 3, sparkCnt: 32, chime: 'tree', animMode: 'wiggle',
+          boost: 0.0
+        },
+        {
+          id: 'rhino_armor', tex: 'rhino_armor', layer: 'front',
+          x: 2.62, y: 0.56, z: 2.42, w: 0.92, h: 0.86,
+          hasCloud: true, cloudW: 1.26, cloudH: 0.34, cloudY: 0.14, cloudXOff: 0.0,
+          bobAmp: 0.014, bobSpd: 1.45, swayAmp: 0.012, phase: 3.9,
+          hitRx: 58, hitRy: 54, warmHL: 0.90,
+          sparkOff: [-0.34, 0.32], sparkPal: 0, sparkCnt: 36, chime: 'rhino', animMode: 'hopLeft',
+          boost: 0.0
+        },
+        {
+          id: 'rhino_chrome', tex: 'rhino_chrome', layer: 'front',
+          x: -2.04, y: 0.48, z: 3.06, w: 1.16, h: 0.72,
+          hasCloud: true, cloudW: 1.44, cloudH: 0.34, cloudY: 0.14, cloudXOff: 0.0,
+          bobAmp: 0.013, bobSpd: 1.35, swayAmp: 0.010, phase: 5.1,
+          hitRx: 72, hitRy: 50, warmHL: 0.90,
+          sparkOff: [0.40, 0.22], sparkPal: 1, sparkCnt: 34, chime: 'rhino', animMode: 'hopRight',
+          boost: 0.0
+        },
+        {
+          id: 'elder_thumb', tex: 'elder_thumb', layer: 'front',
+          x: 1.66, y: 0.58, z: 3.20, w: 0.74, h: 1.00,
+          hasCloud: true, cloudW: 1.08, cloudH: 0.31, cloudY: 0.13, cloudXOff: 0.0,
+          bobAmp: 0.016, bobSpd: 2.05, swayAmp: 0.022, phase: 0.9,
+          hitRx: 56, hitRy: 68, warmHL: 0.95,
+          sparkOff: [-0.18, 0.24], sparkPal: 0, sparkCnt: 40, chime: 'elder', animMode: 'cheer',
+          boost: 0.0
+        }
+      ];
+
+      function makeBuf(arr) {
+        const b = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+        return b;
+      }
+
+      function loadTexture(key, src) {
+        return new Promise((resolve) => {
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          textures[key] = tex;
+          if (!src) { resolve(); return; }
+          const img = new Image();
+          img.onload = () => {
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+            resolve();
+          };
+          img.onerror = () => resolve();
+          img.src = src;
+        });
+      }
+
+      if (gl) {
+        cardProg = createProgram(CARD_VS, CARD_FS);
+        planeProg = createProgram(PLANE_VS, PLANE_FS);
+        propProg = createProgram(PROP_VS, PROP_FS);
+        leafProg = createProgram(LEAF_VS, LEAF_FS);
+        moteProg = createProgram(MOTE_VS, MOTE_FS);
+        sparkProg = createProgram(SPARK_VS, SPARK_FS);
+        rayProg = createProgram(RAY_VS, RAY_FS);
+        lanternProg = createProgram(LANTERN_VS, LANTERN_FS);
+
+        if (cardProg && planeProg && propProg && leafProg && moteProg && sparkProg && rayProg && lanternProg) {
+          webglReady = true;
+
+          cardMesh = buildCardBodyMesh();
+          cardBufs.pos = makeBuf(cardMesh.pos);
+          cardBufs.norm = makeBuf(cardMesh.norm);
+          cardBufs.col = makeBuf(cardMesh.col);
+          cardBufs.meta = makeBuf(cardMesh.meta);
+
+          // Standard unit quad for textured planes (Front-facing +Z)
+          quadBufs.corner = makeBuf(new Float32Array([
+            -0.5, -0.5,   0.5, -0.5,   0.5, 0.5,
+            -0.5, -0.5,   0.5,  0.5,  -0.5, 0.5
+          ]));
+          quadBufs.uv = makeBuf(new Float32Array([
+            0, 1,   1, 1,   1, 0,
+            0, 1,   1, 0,   0, 0
+          ]));
+          // Upright UVs for outer front cover when folded flat (+90 deg around X: y=0 is top/back, y=H is bottom/front!)
+          quadBufs.uvCover = makeBuf(new Float32Array([
+            0, 0,   1, 0,   1, 1,
+            0, 0,   1, 1,   0, 1
+          ]));
+
+          leafMesh = buildTexturedLeafMesh();
+          leafBufs.pos = makeBuf(leafMesh.pos);
+          leafBufs.uv = makeBuf(leafMesh.uv);
+
+          const seeds = new Float32Array(MOTE_COUNT * 3);
+          for (let i = 0; i < MOTE_COUNT; i++) {
+            seeds[i * 3] = (i * 0.6180339) % 1;
+            seeds[i * 3 + 1] = (i * 1.324717) % 1;
+            seeds[i * 3 + 2] = (i * 0.754877) % 1;
+          }
+          moteBuf = makeBuf(seeds);
+
+          sparkBufs.pos = gl.createBuffer();
+          sparkBufs.col = gl.createBuffer();
+          sparkBufs.size = gl.createBuffer();
+
+          gl.enable(gl.DEPTH_TEST);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        }
+      }
+
+      if (!webglReady) {
+        loadingScreen.classList.add('hidden');
+        fallbackScreen.classList.add('visible');
+      }
+
+      let userHasZoomed = false;
+      function resizeCanvas() {
+        if (!webglReady) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth, h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        const aspect = w / Math.max(h, 1);
+        const baseDist = Math.max(9.0, Math.min(16.0, 10.6 / Math.max(aspect, 0.54)));
+        if (!userHasZoomed) camera.targetDist = baseDist;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Procedural embossed calligraphy texture for the horizontal base card flap with fine book-craft details!
+      function buildBaseFlapTexture(logoImg) {
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = 614;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+        grad.addColorStop(0, '#ead9ca');
+        grad.addColorStop(0.10, '#f5eae0');
+        grad.addColorStop(0.45, '#fcf6ea');
+        grad.addColorStop(1, '#f7ecdc');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Soft paper fold-crease shadow along back hinge & under pop-up mountain/cloud bases
+        const crease = ctx.createLinearGradient(0, 0, 0, 56);
+        crease.addColorStop(0, 'rgba(92, 66, 56, 0.22)');
+        crease.addColorStop(1, 'rgba(92, 66, 56, 0.0)');
+        ctx.fillStyle = crease;
+        ctx.fillRect(0, 0, c.width, 56);
+
+        // Subtle watercolor paper grain speckles
+        ctx.fillStyle = 'rgba(148, 118, 92, 0.035)';
+        for (let i = 0; i < 650; i++) {
+          const gx = ((i * 7919) % 1024);
+          const gy = ((i * 3571) % 614);
+          ctx.fillRect(gx, gy, 2, 2);
+        }
+
+        // Soft pastel cloud mist blending beneath the upright sea of clouds
+        const mist = ctx.createRadialGradient(512, 165, 40, 512, 185, 480);
+        mist.addColorStop(0, 'rgba(255, 224, 198, 0.48)');
+        mist.addColorStop(0.55, 'rgba(220, 206, 238, 0.24)');
+        mist.addColorStop(1, 'rgba(255, 250, 240, 0.0)');
+        ctx.fillStyle = mist;
+        ctx.fillRect(0, 0, c.width, 360);
+
+        // Delicate gold corner filigree brackets in the two front corners
+        ctx.strokeStyle = 'rgba(204, 156, 76, 0.52)';
+        ctx.lineWidth = 2;
+        const drawCorner = (x, y, sx, sy) => {
+          ctx.beginPath();
+          ctx.moveTo(x, y + sy * 34); ctx.lineTo(x, y); ctx.lineTo(x + sx * 34, y);
+          ctx.moveTo(x + sx * 8, y + sy * 22); ctx.lineTo(x + sx * 8, y + sy * 8); ctx.lineTo(x + sx * 22, y + sy * 8);
+          ctx.stroke();
+        };
+        drawCorner(32, 582, 1, -1);
+        drawCorner(992, 582, -1, -1);
+
+        // Ornamental divider matching official invitation teal & vermilion palette
+        ctx.strokeStyle = 'rgba(39, 115, 105, 0.36)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(180, 354); ctx.lineTo(474, 354);
+        ctx.moveTo(550, 354); ctx.lineTo(844, 354);
+        ctx.stroke();
+
+        // Tiny sunset red-gold medallion & flanking tea-leaf dots in divider center
+        ctx.fillStyle = '#c8412d';
+        ctx.beginPath();
+        ctx.moveTo(512, 345); ctx.lineTo(521, 354); ctx.lineTo(512, 363); ctx.lineTo(503, 354);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#277369';
+        ctx.beginPath();
+        ctx.arc(488, 354, 3.2, 0, Math.PI * 2);
+        ctx.arc(536, 354, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw Official Hand-Lettered Vector Logotype centered cleanly on the base card!
+        if (logoImg) {
+          const lw = 450;
+          const lh = lw * (logoImg.height / Math.max(logoImg.width, 1));
+          ctx.drawImage(logoImg, (c.width - lw) * 0.5, 374, lw, lh);
+        }
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#277369';
+        ctx.font = '600 20px "PingFang TC", "Noto Sans TC", sans-serif';
+        ctx.fillText('2026.12.31（四）14:00～18:00  ｜  太平雲梯 雲梯入口廣場', 512, 536);
+
+        ctx.fillStyle = '#7e6150';
+        ctx.font = '500 16px "PingFang TC", "Noto Sans TC", sans-serif';
+        ctx.fillText('雲朵茶會・彩繪福燈｜歲末音樂會  ·  邀您在雲梯上，送別今年最後一抹紅霞', 512, 568);
+
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        textures.base_inscription = tex;
+      }
+
+      // Composite official invitation cover (key visual + official logotype & date badge on folded outer cover!)
+      function buildCoverWithTypography(heroImg, logoImg) {
+        if (!heroImg) return;
+        const c = document.createElement('canvas');
+        c.width = 880;
+        c.height = 521;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(heroImg, 0, 0, c.width, c.height);
+
+        // Subtle warm pastel halo in top-left sky for crisp official logotype contrast (matching PDF Page 1!)
+        const g1 = ctx.createRadialGradient(235, 92, 24, 235, 92, 310);
+        g1.addColorStop(0, 'rgba(255, 252, 246, 0.72)');
+        g1.addColorStop(1, 'rgba(255, 252, 246, 0.0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, 560, 230);
+
+        if (logoImg) {
+          const lw = 430;
+          const lh = lw * (logoImg.height / Math.max(logoImg.width, 1));
+          ctx.drawImage(logoImg, 28, 22, lw, lh);
+        }
+
+        // Clean bottom-right Invitation Date/Location Ribbon
+        ctx.fillStyle = 'rgba(255, 251, 244, 0.90)';
+        ctx.beginPath();
+        ctx.roundRect(470, 386, 382, 108, 16);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(39, 115, 105, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#277369';
+        ctx.font = '700 14px "PingFang TC", sans-serif';
+        ctx.fillText('誠摯邀請  INVITATION', 492, 412);
+
+        ctx.fillStyle = '#203f59';
+        ctx.font = '800 28px "PingFang TC", sans-serif';
+        ctx.fillText('2026.12.31', 492, 448);
+
+        ctx.fillStyle = '#277369';
+        ctx.font = '600 15px "PingFang TC", sans-serif';
+        ctx.fillText('(四) 14:00～18:00', 658, 445);
+
+        ctx.fillStyle = '#203f59';
+        ctx.font = '600 15px "PingFang TC", sans-serif';
+        ctx.fillText('📍 太平雲梯 雲梯入口廣場', 492, 476);
+
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        textures.cover_hero = tex;
+      }
+
+      // Draw helper for textured 3D illustration planes
+      function drawPlane(vp, texKey, cx, cy, cz, sx, sy, rotZ, mode, alphaMul, isBackdrop, warmHL, useCoverUV, timeSec) {
+        const tex = textures[texKey];
+        if (!tex) return;
+        gl.useProgram(planeProg);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.uniform1i(gl.getUniformLocation(planeProg, 'uTex'), 0);
+        gl.uniformMatrix4fv(gl.getUniformLocation(planeProg, 'uVP'), false, vp);
+        gl.uniform3f(gl.getUniformLocation(planeProg, 'uCenter'), cx, cy, cz);
+        gl.uniform2f(gl.getUniformLocation(planeProg, 'uSize'), sx, sy);
+        gl.uniform1f(gl.getUniformLocation(planeProg, 'uRotZ'), rotZ);
+        gl.uniform1f(gl.getUniformLocation(planeProg, 'uMode'), mode);
+        gl.uniform1f(gl.getUniformLocation(planeProg, 'uOpen'), cardState.open);
+        gl.uniform1f(gl.getUniformLocation(planeProg, 'uMood'), cardState.mood);
+        gl.uniform1f(gl.getUniformLocation(planeProg, 'uTime'), timeSec);
+        gl.uniform1f(gl.getUniformLocation(planeProg, 'uAlphaMul'), alphaMul);
+        gl.uniform1f(gl.getUniformLocation(planeProg, 'uIsBackdrop'), isBackdrop ? 1.0 : 0.0);
+        gl.uniform1f(gl.getUniformLocation(planeProg, 'uWarmHighlight'), warmHL);
+
+        const cLoc = gl.getAttribLocation(planeProg, 'aCorner');
+        const uvLoc = gl.getAttribLocation(planeProg, 'aUV');
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBufs.corner);
+        gl.enableVertexAttribArray(cLoc);
+        gl.vertexAttribPointer(cLoc, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, useCoverUV ? quadBufs.uvCover : quadBufs.uv);
+        gl.enableVertexAttribArray(uvLoc);
+        gl.vertexAttribPointer(uvLoc, 2, gl.FLOAT, false, 0, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+
+      let lastFrameTime = performance.now();
+      let isDragging = false;
+
+      function render(now) {
+        requestAnimationFrame(render);
+        if (!webglReady) return;
+        const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = now;
+        const timeSec = now * 0.001;
+
+        const damp = 1 - Math.exp(-dt * 7.2);
+        camera.yaw += (camera.targetYaw - camera.yaw) * damp;
+        camera.pitch += (camera.targetPitch - camera.pitch) * damp;
+        camera.dist += (camera.targetDist - camera.dist) * damp;
+        camera.gyroYaw += (camera.targetGyroYaw - camera.gyroYaw) * damp;
+        camera.gyroPitch += (camera.targetGyroPitch - camera.gyroPitch) * damp;
+        cardState.open += (cardState.targetOpen - cardState.open) * (1 - Math.exp(-dt * 3.8));
+        cardState.mood += (cardState.targetMood - cardState.mood) * damp;
+        if (cardState.planeHop > 0) cardState.planeHop = Math.max(0, cardState.planeHop - dt * 1.4);
+        if (cardState.cloudBounce > 0) cardState.cloudBounce = Math.max(0, cardState.cloudBounce - dt * 1.8);
+        if (cardState.sunPulseBoost > 0) cardState.sunPulseBoost = Math.max(0, cardState.sunPulseBoost - dt * 1.5);
+        if (cardState.bridgeWave > 0) cardState.bridgeWave = Math.max(0, cardState.bridgeWave - dt * 0.85);
+        for (let i = 0; i < LANDMARK_STANDEES.length; i++) {
+          if (LANDMARK_STANDEES[i].boost > 0) LANDMARK_STANDEES[i].boost = Math.max(0, LANDMARK_STANDEES[i].boost - dt * 1.45);
+        }
+
+        // Gentle automatic pastel fireworks in 18:00 Starlight Twilight mode!
+        if (cardState.open > 0.85 && cardState.mood >= 0.78) {
+          cardState.autoFireworkTimer -= dt;
+          if (cardState.autoFireworkTimer <= 0) {
+            cardState.autoFireworkTimer = 2.6 + Math.random() * 2.2;
+            const fx = -1.9 + Math.random() * 3.8;
+            const fy = 2.15 + Math.random() * 1.05;
+            spawnSparkBurst(fx, fy, 0.75 + Math.random() * 0.65, 44, -1, 0.95);
+          }
+        }
+
+        // Continuous gentle golden stardust slipstream trailing behind the flying red airplane!
+        if (cardState.open > 0.78 && Math.random() < dt * 11.5) {
+          if (sparkParticles.length < MAX_SPARKS - 40) {
+            const hopA = Math.sin(cardState.planeHop * Math.PI);
+            const px = 0.92 + Math.sin(timeSec * 0.65) * 0.10 - 1.15;
+            const py = 1.98 + Math.sin(timeSec * 1.15) * 0.08 + hopA * 0.34 - 0.06 + (Math.random() - 0.5) * 0.22;
+            const pz = 2.02 + Math.cos(timeSec * 0.65) * 0.05;
+            sparkParticles.push({
+              x: px, y: py, z: pz,
+              vx: -0.48 - Math.random() * 0.36,
+              vy: (Math.random() - 0.38) * 0.16,
+              vz: (Math.random() - 0.5) * 0.08,
+              r: 1.0, g: 0.91, b: 0.62,
+              life: 0,
+              maxLife: 0.95 + Math.random() * 0.65,
+              size: 3.2 + Math.random() * 2.8
+            });
+          }
+        }
+
+        // Gentle continuous storybook glints, blossom petals & telecom signal sparkles from all 6 landmarks!
+        if (cardState.open > 0.78 && sparkParticles.length < MAX_SPARKS - 45) {
+          // 1. Left hilltop telecom tower subtle golden signal pulses
+          if (Math.random() < dt * 2.6) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 0.18 + Math.random() * 0.22;
+            sparkParticles.push({
+              x: -2.42 + (Math.random() - 0.5) * 0.08, y: 1.94, z: 0.68,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd + 0.14, vz: 0.04,
+              r: 1.0, g: 0.90, b: 0.58, life: 0, maxLife: 0.85 + Math.random() * 0.45, size: 3.4 + Math.random() * 2.4
+            });
+          }
+          // 2. Red paper-cut arch & Golden Village tree drifting blossom sparkles
+          if (Math.random() < dt * 2.4) {
+            const isTree = Math.random() < 0.5;
+            const bx = isTree ? -2.64 + (Math.random() - 0.5) * 0.36 : -1.96 + (Math.random() - 0.5) * 1.15;
+            const by = isTree ? 0.98 + Math.random() * 0.24 : 0.64 + Math.random() * 0.14;
+            const bz = isTree ? 2.70 : 2.30;
+            const goldish = Math.random() < 0.45;
+            sparkParticles.push({
+              x: bx, y: by, z: bz,
+              vx: 0.06 + (Math.random() - 0.35) * 0.18, vy: 0.22 + Math.random() * 0.18, vz: (Math.random() - 0.5) * 0.05,
+              r: 1.0, g: goldish ? 0.86 : 0.46, b: goldish ? 0.48 : 0.38,
+              life: 0, maxLife: 1.05 + Math.random() * 0.55, size: 3.0 + Math.random() * 2.4
+            });
+          }
+          // 3. Mirror Chrome Rhino & Armored Gold-Horn Rhino sunlight glints
+          if (Math.random() < dt * 2.2) {
+            const isArmor = Math.random() < 0.5;
+            sparkParticles.push({
+              x: isArmor ? 2.28 + (Math.random() - 0.5) * 0.16 : -1.66 + (Math.random() - 0.5) * 0.26,
+              y: isArmor ? 0.86 + (Math.random() - 0.5) * 0.10 : 0.68 + (Math.random() - 0.5) * 0.12,
+              z: isArmor ? 2.48 : 3.12,
+              vx: (Math.random() - 0.5) * 0.14, vy: 0.18 + Math.random() * 0.16, vz: 0.04,
+              r: isArmor ? 1.0 : 0.88, g: isArmor ? 0.88 : 0.95, b: isArmor ? 0.45 : 1.0,
+              life: 0, maxLife: 0.75 + Math.random() * 0.45, size: 3.8 + Math.random() * 2.6
+            });
+          }
+          // 4. Welcoming Taiping Elder thumbs-up warm star twinkle
+          if (Math.random() < dt * 1.9) {
+            sparkParticles.push({
+              x: 1.58 + (Math.random() - 0.5) * 0.20, y: 0.76 + (Math.random() - 0.5) * 0.16, z: 3.22,
+              vx: -0.05 + (Math.random() - 0.5) * 0.16, vy: 0.24 + Math.random() * 0.18, vz: 0.04,
+              r: 1.0, g: 0.90, b: 0.52,
+              life: 0, maxLife: 0.85 + Math.random() * 0.45, size: 3.8 + Math.random() * 2.6
+            });
+          }
+        }
+
+        // Update floating sky lanterns (ambient + bridge-released burst lanterns)
+        ambientLanterns.forEach((lt) => {
+          lt.y += lt.speed * dt;
+          if (lt.y > 3.45) lt.y = 0.38;
+        });
+        for (let i = burstLanterns.length - 1; i >= 0; i--) {
+          const lt = burstLanterns[i];
+          lt.life += dt;
+          lt.y += lt.speed * dt;
+          if (lt.life >= lt.maxLife || lt.y > 3.75) burstLanterns.splice(i, 1);
+        }
+
+        // Update firework & stardust particles
+        for (let i = sparkParticles.length - 1; i >= 0; i--) {
+          const sp = sparkParticles[i];
+          sp.life += dt;
+          if (sp.life >= sp.maxLife) {
+            sparkParticles.splice(i, 1);
+            continue;
+          }
+          sp.vx *= (1 - dt * 1.35);
+          sp.vy = sp.vy * (1 - dt * 1.15) - dt * 0.42; // gentle storybook float gravity
+          sp.vz *= (1 - dt * 1.35);
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.z += sp.vz * dt;
+        }
+
+        const effYaw = camera.yaw + camera.gyroYaw + (isDragging ? 0 : Math.sin(timeSec * 0.34) * 0.032);
+        const effPitch = Math.max(0.05, Math.min(1.24, camera.pitch + camera.gyroPitch + (isDragging ? 0 : Math.cos(timeSec * 0.26) * 0.012)));
+        const camX = camera.center[0] + camera.dist * Math.cos(effPitch) * Math.sin(effYaw);
+        const camY = camera.center[1] + camera.dist * Math.sin(effPitch);
+        const camZ = camera.center[2] + camera.dist * Math.cos(effPitch) * Math.cos(effYaw);
+
+        const vp = mat4Multiply(
+          mat4Perspective(38 * Math.PI / 180, canvas.width / Math.max(canvas.height, 1), 0.1, 65.0),
+          mat4LookAt([camX, camY, camZ], camera.center, [0, 1, 0])
+        );
+
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        // --- Pass 1: Physical Cardstock Base & Back Flap ---
+        gl.depthMask(true);
+        gl.useProgram(cardProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(cardProg, 'uVP'), false, vp);
+        gl.uniform1f(gl.getUniformLocation(cardProg, 'uOpen'), cardState.open);
+        gl.uniform1f(gl.getUniformLocation(cardProg, 'uMood'), cardState.mood);
+        gl.uniform1f(gl.getUniformLocation(cardProg, 'uTime'), timeSec);
+        gl.uniform1f(gl.getUniformLocation(cardProg, 'uBridgeWave'), cardState.bridgeWave);
+
+        const cPos = gl.getAttribLocation(cardProg, 'aPos'), cNorm = gl.getAttribLocation(cardProg, 'aNorm');
+        const cCol = gl.getAttribLocation(cardProg, 'aCol'), cMeta = gl.getAttribLocation(cardProg, 'aMeta');
+        gl.bindBuffer(gl.ARRAY_BUFFER, cardBufs.pos); gl.enableVertexAttribArray(cPos); gl.vertexAttribPointer(cPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, cardBufs.norm); gl.enableVertexAttribArray(cNorm); gl.vertexAttribPointer(cNorm, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, cardBufs.col); gl.enableVertexAttribArray(cCol); gl.vertexAttribPointer(cCol, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, cardBufs.meta); gl.enableVertexAttribArray(cMeta); gl.vertexAttribPointer(cMeta, 3, gl.FLOAT, false, 0, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, cardMesh.count);
+
+        // --- Pass 2: Base Inscription + Pure Sky Back Flap + Outer Hero Cover ---
+        drawPlane(vp, 'base_inscription', 0, 0.025, CARD_H * 0.5, CARD_W - 0.36, CARD_H - 0.34, 0, 3, 1.0, false, 0.15, false, timeSec);
+        drawPlane(vp, 'sky_pure', 0, 1.87, 0.008, 5.92, 3.50, 0, 0, 1.0, true, 0.0, false, timeSec);
+        drawPlane(vp, 'cover_hero', 0, 1.87, -0.054, 5.90, 3.48, 0, 1, 1.0, false, 0.25, true, timeSec);
+
+        // --- Pass 3: Layered 3D Pop-Up Illustration Planes (Strict Back-to-Front!) ---
+        const popVis = Math.max(0, Math.min(1, (cardState.open - 0.22) / 0.30));
+        if (popVis > 0.01) {
+          gl.depthMask(false);
+
+          // 3.0. Radiant Golden Sunset Halo & Crepuscular Rays behind the Sun (z = 0.24)!
+          const sunY = 2.02 - cardState.mood * 1.48;
+          const sunAlpha = popVis * Math.max(0, Math.min(1, (0.94 - cardState.mood) / 0.38));
+          const sunPulse = 1.0 + Math.sin(timeSec * 1.15) * 0.036 + Math.sin(cardState.sunPulseBoost * Math.PI) * 0.14;
+          if (sunAlpha > 0.01) {
+            gl.useProgram(rayProg);
+            gl.uniformMatrix4fv(gl.getUniformLocation(rayProg, 'uVP'), false, vp);
+            gl.uniform3f(gl.getUniformLocation(rayProg, 'uCenter'), -1.72, sunY, 0.24);
+            gl.uniform1f(gl.getUniformLocation(rayProg, 'uRadius'), 1.85 + Math.sin(cardState.sunPulseBoost * Math.PI) * 0.45);
+            gl.uniform1f(gl.getUniformLocation(rayProg, 'uOpen'), cardState.open);
+            gl.uniform1f(gl.getUniformLocation(rayProg, 'uTime'), timeSec);
+            gl.uniform1f(gl.getUniformLocation(rayProg, 'uAlpha'), sunAlpha * 0.78);
+            gl.uniform1f(gl.getUniformLocation(rayProg, 'uPulse'), cardState.sunPulseBoost);
+            const rLoc = gl.getAttribLocation(rayProg, 'aCorner');
+            gl.bindBuffer(gl.ARRAY_BUFFER, quadBufs.corner);
+            gl.enableVertexAttribArray(rLoc);
+            gl.vertexAttribPointer(rLoc, 2, gl.FLOAT, false, 0, 0);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+            // Hand-Drawn Setting Sun with crimson streaks (z = 0.28)
+            drawPlane(vp, 'sun_sprite', -1.72, sunY, 0.28, 1.38 * sunPulse, 0.92 * sunPulse, 0, 2, sunAlpha, false, 0.92, false, timeSec);
+          }
+
+          // 3.05. Distant Upper-Right Soft Wispy Pastel Cloud (extra sky depth behind airplane, z = 0.42)
+          const farClX = 1.55 - Math.sin(timeSec * 0.21 + 1.2) * 0.22;
+          const farClY = 2.94 + Math.sin(timeSec * 0.35) * 0.03;
+          drawPlane(vp, 'big_cloud', farClX, farClY, 0.42, 2.05, 0.88, 0.04, 2, popVis * 0.56, false, 0.16, true, timeSec);
+
+          // Helper to render any landmark standee with lively storybook micro-animation & anchored bottom pivot!
+          const pop = Math.max(0, Math.min(1, (cardState.open - 0.16) / 0.80));
+          const projPop = (wx, wy, wz) => projectPoint(vp, wx, wy * pop, wz * (0.65 + 0.35 * pop) + (1 - pop) * wy * 0.24, window.innerWidth, window.innerHeight);
+          cardState.projectedLandmarks = [];
+          function drawStandee(st) {
+            const b = st.boost;
+            let idleBob = 0, idleSway = 0, idleScaleX = 1.0, idleScaleY = 1.0;
+
+            if (st.id === 'elder_thumb') {
+              // Cheerful welcoming host: lively double-beat bounce, happy nod & warm squash-stretch!
+              const w = timeSec * 2.35 + st.phase;
+              const cheerBeat = Math.abs(Math.sin(w));
+              idleBob = cheerBeat * 0.056;
+              idleSway = Math.sin(w) * 0.062;
+              idleScaleY = 1.0 + Math.sin(w * 2.0) * 0.032;
+              idleScaleX = 1.0 - Math.sin(w * 2.0) * 0.022;
+            } else if (st.id === 'rhino_chrome') {
+              // Playful mirror rhino: joyful step bounce & proud horn-lift nod!
+              const w = timeSec * 1.95 + st.phase;
+              idleBob = Math.abs(Math.sin(w)) * 0.048;
+              idleSway = -Math.sin(w) * 0.048;
+              idleScaleY = 1.0 + Math.sin(w * 2.0) * 0.026;
+              idleScaleX = 1.0 - Math.sin(w * 2.0) * 0.018;
+            } else if (st.id === 'rhino_armor') {
+              // Heroic armored gold-horn rhino: rhythmic breathing bounce & confident horn tilt!
+              const w = timeSec * 1.75 + st.phase;
+              idleBob = Math.abs(Math.sin(w)) * 0.046;
+              idleSway = Math.sin(w) * 0.050;
+              idleScaleY = 1.0 + Math.sin(w * 2.0) * 0.026;
+              idleScaleX = 1.0 - Math.sin(w * 2.0) * 0.018;
+            } else if (st.id === 'golden_tree') {
+              // Golden Village paper-cut tree: organic two-frequency mountain-breeze sway & leafy breath!
+              idleBob = Math.sin(timeSec * 1.4 + st.phase) * 0.028;
+              idleSway = Math.sin(timeSec * 1.35 + st.phase) * 0.044 + Math.sin(timeSec * 2.85 + st.phase) * 0.018;
+              idleScaleY = 1.0 + Math.sin(timeSec * 1.8 + st.phase) * 0.022;
+              idleScaleX = 1.0 - Math.sin(timeSec * 1.8 + st.phase) * 0.014;
+            } else if (st.id === 'papercut_arch') {
+              // Festive red paper-cut twin-smile arch: joyful rhythmic float & gentle festive sway!
+              const w = timeSec * 1.55 + st.phase;
+              idleBob = Math.sin(w) * 0.036;
+              idleSway = Math.sin(w * 1.05 + 0.4) * 0.032;
+              idleScaleY = 1.0 + Math.sin(w * 2.0) * 0.025;
+              idleScaleX = 1.0 - Math.sin(w * 2.0) * 0.015;
+            } else if (st.id === 'tower_art') {
+              // Hilltop telecom tower: base planted firmly on ridge while spire sways gently in mountain wind!
+              idleBob = 0;
+              idleSway = Math.sin(timeSec * 1.15 + st.phase) * 0.026 + Math.sin(timeSec * 2.4 + st.phase) * 0.009;
+              idleScaleY = 1.0 + Math.sin(timeSec * 2.2 + st.phase) * 0.012;
+            }
+
+            let lift = 0, rotExtra = 0, scaleX = idleScaleX, scaleY = idleScaleY;
+            if (b > 0.001) {
+              const p = 1.0 - b;
+              if (st.animMode === 'cheer') {
+                lift = Math.abs(Math.sin(p * Math.PI * 2.0)) * 0.16 * b;
+                rotExtra = Math.sin(p * Math.PI * 3.0) * 0.10 * b;
+                scaleY *= 1 + Math.sin(p * Math.PI * 2.0) * 0.06 * b;
+              } else if (st.animMode === 'hopLeft') {
+                lift = Math.sin(p * Math.PI) * 0.16;
+                rotExtra = Math.sin(p * Math.PI) * 0.09;
+                scaleX *= 1 + Math.sin(p * Math.PI) * 0.04;
+              } else if (st.animMode === 'hopRight') {
+                lift = Math.sin(p * Math.PI) * 0.15;
+                rotExtra = -Math.sin(p * Math.PI) * 0.09;
+                scaleX *= 1 + Math.sin(p * Math.PI) * 0.04;
+              } else if (st.animMode === 'wiggle') {
+                lift = Math.sin(p * Math.PI) * 0.09;
+                rotExtra = Math.sin(p * Math.PI * 3.0) * 0.11 * b;
+              } else {
+                lift = Math.sin(p * Math.PI) * 0.08;
+                rotExtra = Math.sin(p * Math.PI * 2.5) * 0.065 * b;
+                scaleY *= 1 + Math.sin(p * Math.PI) * 0.05;
+              }
+            }
+            const totalRot = idleSway + rotExtra;
+            const cloudDriftX = st.hasCloud ? Math.sin(timeSec * 0.55 + st.phase) * 0.048 : 0;
+            // Anchor bottom edge so swaying tall trees, towers & standing hosts pivot naturally from their base!
+            const pivotShiftX = -Math.sin(totalRot) * (st.h * 0.44);
+            const curX = st.x + cloudDriftX + pivotShiftX;
+            const curY = st.y + idleBob + lift + (scaleY - 1.0) * (st.h * 0.45);
+            if (st.hasCloud) {
+              const cloudBreath = Math.sin(timeSec * 1.25 + st.phase + 0.8);
+              const curCloudY = st.cloudY + idleBob * 0.48 + cloudBreath * 0.014;
+              drawPlane(vp, 'big_cloud', st.x + cloudDriftX + st.cloudXOff, curCloudY, st.z - 0.04, st.cloudW * (1 + cloudBreath * 0.036 + lift * 0.25), st.cloudH * (1 - cloudBreath * 0.024), idleSway * 0.25, 2, popVis * 0.95, false, 0.30, false, timeSec);
+            }
+            drawPlane(vp, st.tex, curX, curY, st.z, st.w * scaleX, st.h * scaleY, totalRot, 2, popVis, false, st.warmHL, false, timeSec);
+
+            // Subtle pulsing warm beacon glow right at the spire tip of the left-hilltop telecom tower!
+            if (st.id === 'tower_art') {
+              const beaconPulse = 0.5 + 0.5 * Math.sin(timeSec * 3.2);
+              gl.useProgram(rayProg);
+              gl.uniformMatrix4fv(gl.getUniformLocation(rayProg, 'uVP'), false, vp);
+              gl.uniform3f(gl.getUniformLocation(rayProg, 'uCenter'), curX - Math.sin(totalRot) * 0.36, curY + st.h * 0.44, st.z + 0.03);
+              gl.uniform1f(gl.getUniformLocation(rayProg, 'uRadius'), 0.24 + beaconPulse * 0.14 + b * 0.22);
+              gl.uniform1f(gl.getUniformLocation(rayProg, 'uOpen'), cardState.open);
+              gl.uniform1f(gl.getUniformLocation(rayProg, 'uTime'), timeSec * 1.6);
+              gl.uniform1f(gl.getUniformLocation(rayProg, 'uAlpha'), popVis * (0.28 + beaconPulse * 0.36 + b * 0.35));
+              gl.uniform1f(gl.getUniformLocation(rayProg, 'uPulse'), beaconPulse * 0.45 + b);
+              const rLoc = gl.getAttribLocation(rayProg, 'aCorner');
+              gl.bindBuffer(gl.ARRAY_BUFFER, quadBufs.corner);
+              gl.enableVertexAttribArray(rLoc);
+              gl.vertexAttribPointer(rLoc, 2, gl.FLOAT, false, 0, 0);
+              gl.drawArrays(gl.TRIANGLES, 0, 6);
+            }
+
+            const proj = projPop(curX, curY, st.z);
+            if (proj) cardState.projectedLandmarks.push({ standee: st, x: proj.x, y: proj.y, curX, curY });
+          }
+
+          // 3A. Mid-ground Meishan Mountains (z = 0.54) — masks the sinking sun naturally as dusk falls!
+          drawPlane(vp, 'mountains_layer', 0, 0.87, 0.54, 5.90, 1.62, 0, 2, popVis, false, 0.0, false, timeSec);
+
+          // 3A.5. Left Mountain Crest Telecom Tower (電信塔台, z = 0.64 — planted right on the left hilltop!)
+          for (let i = 0; i < LANDMARK_STANDEES.length; i++) {
+            if (LANDMARK_STANDEES[i].layer === 'mountain') drawStandee(LANDMARK_STANDEES[i]);
+          }
+
+          // 3B. Artist's Ultra-Clean Floating Upper-Left Fluffy Cloud (z = 0.90) with billowing breath & click-squish!
+          const cb = Math.sin(cardState.cloudBounce * Math.PI);
+          const clBreath = Math.sin(timeSec * 0.95);
+          const clX = -1.28 + Math.sin(timeSec * 0.36) * 0.20;
+          const clY = 2.74 + Math.cos(timeSec * 0.52) * 0.055 + cb * 0.12;
+          drawPlane(vp, 'big_cloud', clX, clY, 0.90, 3.18 * (1 + clBreath * 0.026 + cb * 0.07), 1.41 * (1 - clBreath * 0.018 - cb * 0.05), Math.sin(timeSec * 0.42) * 0.012, 2, popVis * 0.98, false, 0.14, false, timeSec);
+
+          // 3C. Hero 太平雲梯 Taiping Suspension Bridge (z = 1.24) with gentle mountain-wind suspension sway!
+          const brSwayY = Math.sin(timeSec * 0.92) * 0.016;
+          const brSwayRot = Math.sin(timeSec * 0.72 + 0.5) * 0.0055;
+          drawPlane(vp, 'bridge', -1.32, 0.72 + brSwayY, 1.24, 3.04, 1.01, brSwayRot, 2, popVis, false, 0.28, false, timeSec);
+
+          // 3C.5. Warm Floating Sky Lanterns (彩繪福燈) rising softly over the bridge valley!
+          const ambLanternAlpha = popVis * Math.max(0, Math.min(1, (cardState.mood - 0.36) / 0.42));
+          if (ambLanternAlpha > 0.01 || burstLanterns.length > 0) {
+            gl.useProgram(lanternProg);
+            gl.uniformMatrix4fv(gl.getUniformLocation(lanternProg, 'uVP'), false, vp);
+            gl.uniform1f(gl.getUniformLocation(lanternProg, 'uOpen'), cardState.open);
+            const ltCorner = gl.getAttribLocation(lanternProg, 'aCorner');
+            gl.bindBuffer(gl.ARRAY_BUFFER, quadBufs.corner);
+            gl.enableVertexAttribArray(ltCorner);
+            gl.vertexAttribPointer(ltCorner, 2, gl.FLOAT, false, 0, 0);
+            const uLtPos = gl.getUniformLocation(lanternProg, 'uPos');
+            const uLtSca = gl.getUniformLocation(lanternProg, 'uScale');
+            const uLtTilt = gl.getUniformLocation(lanternProg, 'uTilt');
+            const uLtTint = gl.getUniformLocation(lanternProg, 'uTint');
+            const uLtAlpha = gl.getUniformLocation(lanternProg, 'uAlpha');
+            const uLtFlick = gl.getUniformLocation(lanternProg, 'uFlicker');
+
+            if (ambLanternAlpha > 0.01) {
+              ambientLanterns.forEach((lt) => {
+                const env = Math.sin(Math.max(0, Math.min(1, (lt.y - 0.38) / 3.07)) * Math.PI);
+                const swayX = lt.x + Math.sin(timeSec * 0.65 + lt.phase) * 0.14;
+                gl.uniform3f(uLtPos, swayX, lt.y, lt.z);
+                gl.uniform1f(uLtSca, lt.scale);
+                gl.uniform1f(uLtTilt, Math.sin(timeSec * 1.1 + lt.phase) * 0.08);
+                gl.uniform3f(uLtTint, lt.tint[0], lt.tint[1], lt.tint[2]);
+                gl.uniform1f(uLtAlpha, ambLanternAlpha * env * 0.92);
+                gl.uniform1f(uLtFlick, 0.5 + 0.5 * Math.sin(timeSec * 6.5 + lt.phase * 3.0));
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+              });
+            }
+            burstLanterns.forEach((lt) => {
+              const p = lt.life / lt.maxLife;
+              const env = p < 0.12 ? (p / 0.12) : Math.pow(1 - (p - 0.12) / 0.88, 1.15);
+              const swayX = lt.x + Math.sin(timeSec * 0.9 + lt.phase) * 0.16;
+              gl.uniform3f(uLtPos, swayX, lt.y, lt.z);
+              gl.uniform1f(uLtSca, lt.scale);
+              gl.uniform1f(uLtTilt, Math.sin(timeSec * 1.4 + lt.phase) * 0.10);
+              gl.uniform3f(uLtTint, lt.tint[0], lt.tint[1], lt.tint[2]);
+              gl.uniform1f(uLtAlpha, popVis * env * 0.95);
+              gl.uniform1f(uLtFlick, 0.5 + 0.5 * Math.sin(timeSec * 7.2 + lt.phase * 2.0));
+              gl.drawArrays(gl.TRIANGLES, 0, 6);
+            });
+          }
+
+          // 3D. Foreground Billowing Sea of Clouds (z = 1.62) + Cozy Lower-Right Foreground Cloud Puff (z = 1.84)
+          const fgDrift = -Math.sin(timeSec * 0.34) * 0.14;
+          const fgBob = Math.cos(timeSec * 0.56) * 0.026;
+          drawPlane(vp, 'fg_clouds', fgDrift, 0.85 + fgBob, 1.62, 5.94, 1.62, 0, 2, popVis, false, 0.12, false, timeSec);
+          const lrBreath = Math.sin(timeSec * 1.05 + 1.4);
+          drawPlane(vp, 'big_cloud', 2.02 + Math.sin(timeSec * 0.36 + 2.4) * 0.16, 0.46 + lrBreath * 0.024, 1.84, 1.75 * (1 + lrBreath * 0.03), 0.72 * (1 - lrBreath * 0.02), -0.05 + Math.sin(timeSec * 0.5) * 0.015, 2, popVis * 0.82, false, 0.16, false, timeSec);
+
+          // 3E. Animated Red Propeller Airplane + 2026 Horse & 2027 Sheep Mascots (z = 2.02..2.08)
+          const hopArc = Math.sin(cardState.planeHop * Math.PI);
+          const plX = 0.92 + Math.sin(timeSec * 0.65) * 0.10;
+          const plY = 1.98 + Math.sin(timeSec * 1.15) * 0.08 + hopArc * 0.34;
+          const plZ = 2.04 + Math.cos(timeSec * 0.65) * 0.05;
+          const plTilt = Math.sin(timeSec * 0.9) * 0.030 + hopArc * 0.14;
+
+          // Back of airplane (seats + steering wheel)
+          drawPlane(vp, 'airplane', plX, plY - 0.15, plZ - 0.025, 2.76, 1.38, plTilt, 2, popVis, false, 0.85, false, timeSec);
+
+          // 2026 Horse Mascot (back cockpit seat, gently waving & bobbing!)
+          const hBob = Math.sin(timeSec * 2.4) * 0.022;
+          const hWave = plTilt + Math.sin(timeSec * 3.1) * 0.045;
+          drawPlane(vp, 'horse', plX - 0.52, plY + 0.17 + hBob, plZ, 1.16, 0.93, hWave, 2, popVis, false, 0.92, false, timeSec);
+
+          // 2027 Tea-Leaf Sheep Mascot (front cockpit seat steering!)
+          const sBob = Math.abs(Math.sin(timeSec * 2.7 + 0.6)) * 0.026;
+          const sRock = plTilt + Math.cos(timeSec * 2.2) * 0.038;
+          drawPlane(vp, 'sheep', plX + 0.22, plY + 0.22 + sBob, plZ + 0.008, 0.73, 0.80, sRock, 2, popVis, false, 0.95, false, timeSec);
+
+          // Front fuselage wall + tea-leaf logo + wing + propeller overlapping their lower bodies!
+          drawPlane(vp, 'airplane_front_hull', plX, plY - 0.15, plZ + 0.025, 2.76, 1.38, plTilt, 2, popVis, false, 0.88, false, timeSec);
+
+          // Animated spinning propeller shimmer at nose cone!
+          gl.useProgram(propProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(propProg, 'uVP'), false, vp);
+          gl.uniform3f(gl.getUniformLocation(propProg, 'uCenter'), plX + 1.14, plY + 0.01 + plTilt * 1.08, plZ + 0.05);
+          gl.uniform1f(gl.getUniformLocation(propProg, 'uRadius'), 0.40);
+          gl.uniform1f(gl.getUniformLocation(propProg, 'uOpen'), cardState.open);
+          gl.uniform1f(gl.getUniformLocation(propProg, 'uTime'), timeSec);
+          const pLoc = gl.getAttribLocation(propProg, 'aCorner');
+          gl.bindBuffer(gl.ARRAY_BUFFER, quadBufs.corner);
+          gl.enableVertexAttribArray(pLoc);
+          gl.vertexAttribPointer(pLoc, 2, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+          // 3F. Foreground Taiping Village 3D Paper-Craft Pop-Up Standees & Floating Cloud Cushions (z = 2.22..3.16)
+          for (let i = 0; i < LANDMARK_STANDEES.length; i++) {
+            if (LANDMARK_STANDEES[i].layer === 'front') drawStandee(LANDMARK_STANDEES[i]);
+          }
+
+          gl.depthMask(true);
+
+          // Track projected interactive zones (Airplane, Fluffy Cloud, Sun, Taiping Bridge) for playful Easter eggs!
+          cardState.projectedPlane = projPop(plX, plY, plZ);
+          cardState.projectedCloud = projPop(clX, clY, 0.90);
+          cardState.projectedSun = sunAlpha > 0.15 ? projPop(-1.72, sunY, 0.28) : null;
+          cardState.projectedBridge = projPop(-1.35, 0.65, 1.24);
+        }
+
+        // --- Pass 4: Gentle Decorative Hand-Painted Tea Leaves in the Mountain Breeze ---
+        if (cardState.open > 0.34) {
+          gl.depthMask(false);
+          gl.useProgram(leafProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(leafProg, 'uVP'), false, vp);
+          gl.uniform1f(gl.getUniformLocation(leafProg, 'uOpen'), cardState.open);
+          gl.uniform1f(gl.getUniformLocation(leafProg, 'uTime'), timeSec);
+          gl.uniform1f(gl.getUniformLocation(leafProg, 'uMood'), cardState.mood);
+          gl.uniform1i(gl.getUniformLocation(leafProg, 'uTex'), 0);
+
+          const lPos = gl.getAttribLocation(leafProg, 'aPos'), lUV = gl.getAttribLocation(leafProg, 'aUV');
+          gl.bindBuffer(gl.ARRAY_BUFFER, leafBufs.pos); gl.enableVertexAttribArray(lPos); gl.vertexAttribPointer(lPos, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, leafBufs.uv); gl.enableVertexAttribArray(lUV); gl.vertexAttribPointer(lUV, 2, gl.FLOAT, false, 0, 0);
+
+          const uOff = gl.getUniformLocation(leafProg, 'uOffset'), uSca = gl.getUniformLocation(leafProg, 'uScale');
+          const uRot = gl.getUniformLocation(leafProg, 'uRot'), uGlow = gl.getUniformLocation(leafProg, 'uGlow'), uPh = gl.getUniformLocation(leafProg, 'uPhase');
+
+          BREEZE_LEAVES.forEach((lf, idx) => {
+            const tex = textures[lf.tex] || textures.leaf_sprout;
+            if (!tex) return;
+            const lx = lf.x + Math.sin(timeSec * 0.9 + lf.phase) * 0.08;
+            const ly = lf.y + Math.cos(timeSec * 1.2 + lf.phase) * 0.06;
+            const rotX = Math.sin(timeSec * 1.45 + lf.phase) * 0.25;
+            const rotY = lf.rotY + Math.sin(timeSec * 0.95 + lf.phase) * 0.35;
+            const rotZ = lf.rotZ + Math.cos(timeSec * 1.3 + lf.phase) * 0.22;
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.uniform3f(uOff, lx, ly, lf.z);
+            gl.uniform1f(uSca, lf.scale);
+            gl.uniform3f(uRot, rotX * 0.7, rotY * 0.55, rotZ);
+            gl.uniform1f(uGlow, 0.0);
+            gl.uniform1f(uPh, idx * 1.4);
+            gl.drawArrays(gl.TRIANGLES, 0, leafMesh.count);
+          });
+          gl.depthMask(true);
+        }
+
+        // --- Pass 5: Floating Golden Sparkles + Pastel Picture-Book Fireworks ---
+        if (cardState.open > 0.25) {
+          gl.depthMask(false);
+          gl.useProgram(moteProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(moteProg, 'uVP'), false, vp);
+          gl.uniform1f(gl.getUniformLocation(moteProg, 'uTime'), timeSec);
+          gl.uniform1f(gl.getUniformLocation(moteProg, 'uOpen'), cardState.open);
+          const mSeed = gl.getAttribLocation(moteProg, 'aSeed');
+          gl.bindBuffer(gl.ARRAY_BUFFER, moteBuf); gl.enableVertexAttribArray(mSeed); gl.vertexAttribPointer(mSeed, 3, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.POINTS, 0, MOTE_COUNT);
+
+          // Render active pastel firework & stardust burst particles
+          const sc = sparkParticles.length;
+          if (sc > 0) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            for (let i = 0; i < sc; i++) {
+              const sp = sparkParticles[i];
+              const prog = sp.life / sp.maxLife;
+              const fade = prog < 0.15 ? (prog / 0.15) : Math.pow(1 - (prog - 0.15) / 0.85, 1.4);
+              const tw = 0.72 + 0.28 * Math.sin(timeSec * 14.0 + i * 2.1);
+              sparkPosArr[i * 3 + 0] = sp.x;
+              sparkPosArr[i * 3 + 1] = sp.y;
+              sparkPosArr[i * 3 + 2] = sp.z;
+              sparkColArr[i * 4 + 0] = sp.r;
+              sparkColArr[i * 4 + 1] = sp.g;
+              sparkColArr[i * 4 + 2] = sp.b;
+              sparkColArr[i * 4 + 3] = fade * tw;
+              sparkSizeArr[i] = sp.size * (1.15 - prog * 0.55) * dpr;
+            }
+            gl.useProgram(sparkProg);
+            gl.uniformMatrix4fv(gl.getUniformLocation(sparkProg, 'uVP'), false, vp);
+            const sPos = gl.getAttribLocation(sparkProg, 'aPos');
+            const sCol = gl.getAttribLocation(sparkProg, 'aCol');
+            const sSz  = gl.getAttribLocation(sparkProg, 'aSize');
+            gl.bindBuffer(gl.ARRAY_BUFFER, sparkBufs.pos);
+            gl.bufferData(gl.ARRAY_BUFFER, sparkPosArr.subarray(0, sc * 3), gl.DYNAMIC_DRAW);
+            gl.enableVertexAttribArray(sPos); gl.vertexAttribPointer(sPos, 3, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, sparkBufs.col);
+            gl.bufferData(gl.ARRAY_BUFFER, sparkColArr.subarray(0, sc * 4), gl.DYNAMIC_DRAW);
+            gl.enableVertexAttribArray(sCol); gl.vertexAttribPointer(sCol, 4, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, sparkBufs.size);
+            gl.bufferData(gl.ARRAY_BUFFER, sparkSizeArr.subarray(0, sc), gl.DYNAMIC_DRAW);
+            gl.enableVertexAttribArray(sSz); gl.vertexAttribPointer(sSz, 1, gl.FLOAT, false, 0, 0);
+            gl.drawArrays(gl.POINTS, 0, sc);
+          }
+
+          gl.depthMask(true);
+        }
+      }
+
+      /* =========================================================================
+       * 7. Pointer Orbit, Zoom, Leaf Picking & Airplane Easter Egg
+       * =======================================================================*/
+      let dragMoved = 0, lastPtrX = 0, lastPtrY = 0, activePointers = new Map(), lastPinchDist = null;
+
+      function isOverPlane(cx, cy) { return cardState.projectedPlane && Math.hypot(cardState.projectedPlane.x - cx, cardState.projectedPlane.y - cy) < 92; }
+      function isOverCloud(cx, cy) { return cardState.projectedCloud && Math.hypot((cardState.projectedCloud.x - cx) * 0.72, cardState.projectedCloud.y - cy) < 68; }
+      function isOverSun(cx, cy) { return cardState.projectedSun && Math.hypot(cardState.projectedSun.x - cx, cardState.projectedSun.y - cy) < 48; }
+      function isOverBridge(cx, cy) { return cardState.projectedBridge && Math.abs(cardState.projectedBridge.x - cx) < 110 && Math.abs(cardState.projectedBridge.y - cy) < 42; }
+      function findLandmarkAt(cx, cy) {
+        // Iterate front-to-back so closer foreground standees take hit priority!
+        for (let i = cardState.projectedLandmarks.length - 1; i >= 0; i--) {
+          const item = cardState.projectedLandmarks[i];
+          const st = item.standee;
+          const dx = (item.x - cx) / st.hitRx;
+          const dy = (item.y - cy) / st.hitRy;
+          if (dx * dx + dy * dy <= 1.0) return item;
+        }
+        return null;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 1) {
+          isDragging = true; dragMoved = 0; lastPtrX = e.clientX; lastPtrY = e.clientY;
+          canvas.classList.add('dragging');
+        } else if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (lastPinchDist !== null) {
+            camera.targetDist = Math.max(5.2, Math.min(16.0, camera.targetDist + (lastPinchDist - dist) * 0.016));
+            userHasZoomed = true;
+          }
+          lastPinchDist = dist; dragMoved += 10; return;
+        }
+        if (isDragging) {
+          const dx = e.clientX - lastPtrX, dy = e.clientY - lastPtrY;
+          dragMoved += Math.hypot(dx, dy); lastPtrX = e.clientX; lastPtrY = e.clientY;
+          camera.targetYaw = Math.max(-1.15, Math.min(1.15, camera.targetYaw - dx * 0.0065));
+          camera.targetPitch = Math.max(0.06, Math.min(1.18, camera.targetPitch + dy * 0.0052));
+        } else if (cardState.open > 0.5) {
+          const overInteractive = !!findLandmarkAt(e.clientX, e.clientY) || isOverPlane(e.clientX, e.clientY) || isOverCloud(e.clientX, e.clientY) || isOverSun(e.clientX, e.clientY) || isOverBridge(e.clientX, e.clientY);
+          canvas.classList.toggle('hovering-item', overInteractive);
+        }
+      });
+
+      function endPointer(e) {
+        const wasClick = isDragging && dragMoved < 7 && activePointers.size === 1;
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) lastPinchDist = null;
+        if (activePointers.size === 0) { isDragging = false; canvas.classList.remove('dragging'); }
+        if (wasClick) {
+          if (cardState.targetOpen < 0.5) { toggleCardFold(true); return; }
+          const hitLandmark = findLandmarkAt(e.clientX, e.clientY);
+          if (hitLandmark) {
+            const st = hitLandmark.standee;
+            st.boost = 1.0;
+            spawnSparkBurst(hitLandmark.curX + st.sparkOff[0], hitLandmark.curY + st.sparkOff[1], st.z + 0.08, st.sparkCnt, st.sparkPal, 0.72);
+            playChime(st.chime);
+          } else if (isOverPlane(e.clientX, e.clientY)) {
+            cardState.planeHop = 1.0;
+            cardState.planeTapCount++;
+            spawnSparkBurst(0.95, 2.05, 2.05, 40, 0, 0.88);
+            playChime('plane');
+            if (cardState.planeTapCount % 3 === 0) {
+              launchFireworkShow(3);
+            }
+          } else if (isOverBridge(e.clientX, e.clientY)) {
+            cardState.bridgeWave = 1.0;
+            spawnBridgeLanterns(3);
+            spawnSparkBurst(-1.35, 0.85, 1.32, 26, 2, 0.65);
+            playChime('bridge');
+          } else if (isOverCloud(e.clientX, e.clientY)) {
+            cardState.cloudBounce = 1.0;
+            spawnSparkBurst(-1.25, 2.65, 1.05, 28, 1, 0.62);
+            playChime('cloud');
+          } else if (isOverSun(e.clientX, e.clientY)) {
+            cardState.sunPulseBoost = 1.0;
+            spawnSparkBurst(-1.72, 2.02 - cardState.mood * 1.48, 0.45, 34, 3, 0.78);
+            playChime('sun');
+          } else if (cardState.mood >= 0.55 && e.clientY > window.innerHeight * 0.22 && e.clientY < window.innerHeight * 0.62) {
+            // Silent magical Easter egg: tapping open dusk/night sky blooms a pastel firework!
+            const nx = (e.clientX / window.innerWidth - 0.5) * 4.4;
+            const ny = 1.7 + (0.62 - e.clientY / window.innerHeight) * 3.8;
+            spawnSparkBurst(nx, Math.max(1.8, Math.min(3.2, ny)), 0.85, 48, -1, 0.98);
+            playChime('firework');
+          }
+        }
+      }
+
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camera.targetDist = Math.max(5.2, Math.min(16.0, camera.targetDist + e.deltaY * 0.005));
+        userHasZoomed = true;
+      }, { passive: false });
+      canvas.addEventListener('dblclick', resetCameraView);
+
+      /* =========================================================================
+       * 8. UI Controls, Wish Sheet, Wish List & Snapshot Export
+       * =======================================================================*/
+      const topTools = document.getElementById('top-tools'), btnMenuToggle = document.getElementById('btn-menu-toggle'), toolsMenu = document.getElementById('tools-menu');
+      const btnFold = document.getElementById('btn-fold'), foldBtnText = document.getElementById('fold-btn-text');
+
+      function setToolsMenuOpen(open) {
+        toolsMenu.classList.toggle('open', open);
+        btnMenuToggle.classList.toggle('open', open);
+        btnMenuToggle.setAttribute('aria-expanded', String(open));
+      }
+      btnMenuToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setToolsMenuOpen(!toolsMenu.classList.contains('open'));
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (toolsMenu.classList.contains('open') && !topTools.contains(e.target)) {
+          setToolsMenuOpen(false);
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && toolsMenu.classList.contains('open')) setToolsMenuOpen(false);
+      });
+      const openPrompt = document.getElementById('open-prompt'), btnOpenCenter = document.getElementById('btn-open-center');
+      const btnReset = document.getElementById('btn-reset'), btnSound = document.getElementById('btn-sound'), soundBtnText = document.getElementById('sound-btn-text');
+      const btnBgm = document.getElementById('btn-bgm'), bgmBtnText = document.getElementById('bgm-btn-text');
+      const btnGyro = document.getElementById('btn-gyro'), gyroBtnText = document.getElementById('gyro-btn-text');
+      const btnFirework = document.getElementById('btn-firework');
+      const btnSnapshot = document.getElementById('btn-snapshot'), sunsetSlider = document.getElementById('sunset-slider'), moodTag = document.getElementById('mood-tag');
+      const sheetBackdrop = document.getElementById('sheet-backdrop'), inviteSheet = document.getElementById('invite-sheet');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg; toastEl.classList.add('visible');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 2600);
+      }
+
+      function toggleCardFold(forceOpen) {
+        const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : cardState.targetOpen < 0.5;
+        cardState.targetOpen = shouldOpen ? 1.0 : 0.0;
+        foldBtnText.textContent = shouldOpen ? '合起卡片' : '展開卡片';
+        openPrompt.classList.toggle('visible', !shouldOpen);
+        if (!shouldOpen) {
+          camera.targetYaw = 0.05;
+          camera.targetPitch = 1.04;
+          playChime('close');
+        } else {
+          camera.targetYaw = -0.18;
+          camera.targetPitch = 0.25;
+          playChime('open');
+        }
+      }
+
+      function resetCameraView() {
+        userHasZoomed = false; resizeCanvas();
+        camera.targetYaw = -0.18; camera.targetPitch = 0.25;
+        if (cardState.targetOpen < 0.5) toggleCardFold(true);
+      }
+
+      btnFold.addEventListener('click', () => { toggleCardFold(); setToolsMenuOpen(false); });
+      btnOpenCenter.addEventListener('click', () => toggleCardFold(true));
+      btnReset.addEventListener('click', () => { resetCameraView(); setToolsMenuOpen(false); });
+      btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled; soundBtnText.textContent = soundEnabled ? '開' : '關';
+        btnSound.classList.toggle('active', soundEnabled); if (soundEnabled) playChime('open');
+      });
+
+      // Bamboo Orchestra & Mountain Breeze Soundscape toggle (quiet visual state, no toast!)
+      btnBgm.addEventListener('click', () => {
+        bgmEnabled = !bgmEnabled;
+        bgmBtnText.textContent = bgmEnabled ? '開' : '關';
+        btnBgm.classList.toggle('active', bgmEnabled);
+        if (bgmEnabled) startBambooSoundscape();
+        else stopBambooSoundscape();
+      });
+
+      // Manual Pastel New Year Fireworks button (pure visual + chime, no toast!)
+      btnFirework.addEventListener('click', () => {
+        if (cardState.targetOpen < 0.5) toggleCardFold(true);
+        launchFireworkShow(3);
+        setToolsMenuOpen(false);
+      });
+
+      // Mobile Gyroscope Parallax Tilt (with iOS 13+ permission support)
+      let gyroEnabled = false;
+      let gyroBaseBeta = null, gyroBaseGamma = null;
+
+      function onDeviceOrientation(e) {
+        if (!gyroEnabled || e.gamma === null || e.beta === null) return;
+        if (gyroBaseBeta === null) { gyroBaseBeta = e.beta; gyroBaseGamma = e.gamma; }
+        const dGamma = Math.max(-28, Math.min(28, e.gamma - gyroBaseGamma));
+        const dBeta = Math.max(-22, Math.min(22, e.beta - gyroBaseBeta));
+        camera.targetGyroYaw = (dGamma / 28) * 0.34;
+        camera.targetGyroPitch = (dBeta / 22) * 0.16;
+      }
+
+      btnGyro.addEventListener('click', async () => {
+        if (gyroEnabled) {
+          gyroEnabled = false;
+          gyroBaseBeta = null; gyroBaseGamma = null;
+          camera.targetGyroYaw = 0; camera.targetGyroPitch = 0;
+          window.removeEventListener('deviceorientation', onDeviceOrientation);
+          gyroBtnText.textContent = '關';
+          btnGyro.classList.remove('active');
+          return;
+        }
+        if (typeof window.DeviceOrientationEvent === 'undefined') {
+          showToast('此裝置不支援陀螺儀體感，可直接拖曳畫面轉動視角');
+          return;
+        }
+        try {
+          if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+            const res = await DeviceOrientationEvent.requestPermission();
+            if (res !== 'granted') {
+              showToast('未取得體感權限，可直接拖曳畫面轉動視角');
+              return;
+            }
+          }
+          gyroEnabled = true;
+          gyroBaseBeta = null; gyroBaseGamma = null;
+          window.addEventListener('deviceorientation', onDeviceOrientation);
+          gyroBtnText.textContent = '開';
+          btnGyro.classList.add('active');
+        } catch (err) {
+          showToast('請使用手機瀏覽器體驗傾斜體感視差');
+        }
+      });
+
+      const cardAppEl = document.getElementById('card-app');
+      function syncAppBackdrop(v) {
+        cardAppEl.classList.remove('mood-day', 'mood-sunset', 'mood-dusk', 'mood-night');
+        if (v < 0.16) cardAppEl.classList.add('mood-day');
+        else if (v < 0.44) cardAppEl.classList.add('mood-sunset');
+        else if (v < 0.78) cardAppEl.classList.add('mood-dusk');
+        else cardAppEl.classList.add('mood-night');
+      }
+      syncAppBackdrop(0.25);
+
+      sunsetSlider.addEventListener('input', () => {
+        const v = Number(sunsetSlider.value) / 100;
+        cardState.targetMood = v;
+        syncAppBackdrop(v);
+        moodTag.textContent = v < 0.16 ? '14:30 茶會晴空' : v < 0.44 ? '17:20 紅霞夕照' : v < 0.78 ? '17:40 暮色音樂會' : '18:00 星夜點燈';
+      });
+
+      btnSnapshot.addEventListener('click', () => {
+        setToolsMenuOpen(false);
+        if (!webglReady) return;
+        try {
+          const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height;
+          const ctx = out.getContext('2d');
+          const grad = ctx.createRadialGradient(out.width * 0.5, out.height * 0.34, out.width * 0.05, out.width * 0.5, out.height * 0.5, out.width * 0.72);
+          grad.addColorStop(0, '#45354c'); grad.addColorStop(0.6, '#2a2135'); grad.addColorStop(1, '#181322');
+          ctx.fillStyle = grad; ctx.fillRect(0, 0, out.width, out.height);
+          ctx.drawImage(canvas, 0, 0);
+          const pad = Math.round(out.width * 0.036);
+          if (cachedLightLogoImg) {
+            const lw = Math.round(out.width * 0.30);
+            const lh = Math.round(lw * (cachedLightLogoImg.height / Math.max(cachedLightLogoImg.width, 1)));
+            ctx.drawImage(cachedLightLogoImg, pad, pad, lw, lh);
+            ctx.fillStyle = 'rgba(245, 198, 107, 0.95)';
+            ctx.font = `500 ${Math.round(out.width * 0.013)}px "PingFang TC", sans-serif`;
+            ctx.fillText('2026.12.31 (四) 14:00–18:00 ｜ 太平雲梯 雲梯入口廣場 ｜ 雲朵茶會・彩繪福燈｜歲末音樂會', pad, pad + lh + Math.round(out.width * 0.02));
+          } else {
+            ctx.fillStyle = '#fffaf0';
+            ctx.font = `600 ${Math.round(out.width * 0.025)}px "Songti TC", "Noto Serif TC", Georgia, serif`;
+            ctx.fillText('賞 2026 一抹紅霞・迎 2027 雲彩飛揚', pad, pad + Math.round(out.width * 0.028));
+          }
+          const link = document.createElement('a');
+          link.download = '賞2026一抹紅霞_太平雲梯電子邀請賀卡.png';
+          link.href = out.toDataURL('image/png');
+          link.click();
+          showToast('已下載活動電子邀請賀卡紀念圖');
+        } catch (e) { showToast('無法匯出圖片，請直接使用截圖功能'); }
+      });
+
+      function openSheet(el) { closeAllSheets(); sheetBackdrop.classList.add('open'); el.classList.add('open'); }
+      function closeAllSheets() { sheetBackdrop.classList.remove('open'); inviteSheet.classList.remove('open'); }
+
+      document.getElementById('btn-open-invite').addEventListener('click', () => { openSheet(inviteSheet); });
+
+      // One-click Add to Calendar (.ics) for 2026/12/31 14:00-18:00 (Asia/Taipei)
+      document.getElementById('btn-add-calendar').addEventListener('click', () => {
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Taiping Suspension Bridge//2026 Year-End Sunset Card//ZH',
+          'BEGIN:VEVENT',
+          'DTSTART:20261231T060000Z',
+          'DTEND:20261231T100000Z',
+          'SUMMARY:賞2026一抹紅霞・迎2027雲彩飛揚｜雲朵茶會・彩繪福燈・歲末音樂會',
+          'LOCATION:嘉義縣梅山鄉太平雲梯 雲梯入口廣場',
+          'DESCRIPTION:誠摯邀請！14:00報到、14:30彩繪福燈與雲朵茶會、15:10台灣竹樂團第一場、16:30長官貴賓致詞、17:00祈福送舊（日落約17:20，17:10竹樂團第二場）。活動免門票自由入場，上雲梯需另購票。',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '20261231_太平雲梯_歲末音樂會邀請.ics';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('已下載活動行事曆檔案 (.ics) 📅');
+      });
+      document.getElementById('fallback-invite-btn').addEventListener('click', () => openSheet(inviteSheet));
+      sheetBackdrop.addEventListener('click', closeAllSheets);
+      document.querySelectorAll('[data-close-sheet]').forEach((b) => b.addEventListener('click', closeAllSheets));
+
+      // Load all key-visual WebP textures + official logotypes, then build cover & base inscription!
+      if (webglReady) {
+        const keys = ['sky_pure', 'sun_sprite', 'mountains_layer', 'big_cloud', 'bridge', 'fg_clouds', 'airplane', 'horse', 'sheep', 'airplane_front_hull', 'leaf_tea', 'leaf_sprout', 'leaf_gold', 'leaf_maple', 'papercut_arch', 'tower_art', 'golden_tree', 'rhino_armor', 'rhino_chrome', 'elder_thumb'];
+        Promise.all([
+          ...keys.map((k) => loadTexture(k, ASSETS[k])),
+          loadImg(ASSETS.cover_hero),
+          loadImg(ASSETS.title_logo),
+          loadImg(ASSETS.title_logo_light)
+        ]).then((results) => {
+          const heroImg = results[keys.length];
+          const logoImg = results[keys.length + 1];
+          cachedLightLogoImg = results[keys.length + 2];
+          buildBaseFlapTexture(logoImg);
+          buildCoverWithTypography(heroImg, logoImg);
+          requestAnimationFrame(render);
+          setTimeout(() => {
+            loadingScreen.classList.add('hidden');
+            setTimeout(() => { cardState.targetOpen = 1.0; }, 160);
+          }, 700);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
