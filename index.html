@@ -2304,17 +2304,15 @@
           float r = length(vP);
           if (r > 1.0) discard;
           float ang = atan(vP.y, vP.x);
-          // Soft, hand-drawn painterly sunbeams (8 gently alternating warm rays, no harsh laser spikes)
-          float slowA = ang + uTime * 0.032;
-          float ray8 = pow(0.5 + 0.5 * cos(slowA * 8.0), 3.6);
-          float altLen = 0.72 + 0.28 * cos(slowA * 4.0);
-          float rayReach = clamp(r / altLen, 0.0, 1.0);
-          float softRays = ray8 * smoothstep(1.0, 0.24, rayReach) * smoothstep(0.14, 0.36, r) * (0.44 + uPulse * 0.28);
+          // True even 8-point soft painterly sun starburst (八角均勻星芒, offset 22.5° so zero cross-shape bias!)
+          float slowA = ang + 0.3927 + uTime * 0.03;
+          float ray8 = pow(0.5 + 0.5 * cos(slowA * 8.0), 6.5);
+          float softRays = ray8 * smoothstep(1.0, 0.28, r) * smoothstep(0.18, 0.36, r) * (0.48 + uPulse * 0.28);
           // Delicate warm inner glow right behind the sun disc
           float innerGlow = exp(-r * 3.1) * 0.42;
           // Gentle expanding ring only when tapped
           float ring = uPulse > 0.01 ? exp(-pow((r - (1.0 - uPulse) * 0.88) * 10.0, 2.0)) * uPulse * 0.36 : 0.0;
-          float edgeFade = smoothstep(1.0, 0.55, r);
+          float edgeFade = smoothstep(1.0, 0.52, r);
           float a = clamp((innerGlow + softRays + ring) * edgeFade * uAlpha, 0.0, 0.72);
           vec3 col = mix(vec3(1.0, 0.91, 0.68), vec3(1.0, 0.72, 0.54), clamp(r * 0.9, 0.0, 1.0));
           gl_FragColor = vec4(col, a);
@@ -3184,7 +3182,7 @@
             gl.useProgram(rayProg);
             gl.uniformMatrix4fv(gl.getUniformLocation(rayProg, 'uVP'), false, vp);
             gl.uniform3f(gl.getUniformLocation(rayProg, 'uCenter'), -1.72, sunY, 0.24);
-            gl.uniform1f(gl.getUniformLocation(rayProg, 'uRadius'), 1.24 + Math.sin(timeSec * 1.05) * 0.04 + Math.sin(cardState.sunPulseBoost * Math.PI) * 0.28);
+            gl.uniform1f(gl.getUniformLocation(rayProg, 'uRadius'), 1.36 + Math.sin(timeSec * 1.05) * 0.04 + Math.sin(cardState.sunPulseBoost * Math.PI) * 0.28);
             gl.uniform1f(gl.getUniformLocation(rayProg, 'uOpen'), cardState.open);
             gl.uniform1f(gl.getUniformLocation(rayProg, 'uTime'), timeSec);
             gl.uniform1f(gl.getUniformLocation(rayProg, 'uAlpha'), sunAlpha * 0.68);
