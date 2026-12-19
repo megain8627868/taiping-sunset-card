@@ -2644,12 +2644,13 @@
           boost: 0.0
         },
         {
-          id: 'elder_thumb', tex: 'elder_thumb', layer: 'front',
-          x: 1.66, y: 0.58, z: 3.20, w: 0.74, h: 1.00,
+          id: 'elder_thumb', tex: 'elder_pose_1', layer: 'front',
+          x: 1.66, y: 0.58, z: 3.20, w: 0.817, h: 1.00,
           hasCloud: true, cloudW: 1.08, cloudH: 0.31, cloudY: 0.13, cloudXOff: 0.0,
           bobAmp: 0.016, bobSpd: 2.05, swayAmp: 0.022, phase: 0.9,
-          hitRx: 56, hitRy: 68, warmHL: 0.95,
-          sparkOff: [-0.18, 0.24], sparkPal: 0, sparkCnt: 40, chime: 'elder', animMode: 'cheer',
+          hitRx: 58, hitRy: 68, warmHL: 0.95,
+          sparkOff: [-0.14, 0.24], sparkPal: 0, sparkCnt: 40, chime: 'elder', animMode: 'cheer',
+          lastPoseIdx: 1,
           boost: 0.0
         }
       ];
@@ -3287,7 +3288,19 @@
               const curCloudY = st.cloudY + idleBob * 0.48 + cloudBreath * 0.014;
               drawPlane(vp, 'big_cloud', st.x + cloudDriftX + st.cloudXOff, curCloudY, st.z - 0.04, st.cloudW * (1 + cloudBreath * 0.036 + lift * 0.25), st.cloudH * (1 - cloudBreath * 0.024), idleSway * 0.25, 2, popVis * 0.95, false, 0.30, false, timeSec);
             }
-            drawPlane(vp, st.tex, curX, curY, st.z, st.w * scaleX, st.h * scaleY, totalRot, 2, popVis, false, st.warmHL, false, timeSec);
+            let drawTexKey = st.tex;
+            if (st.id === 'elder_thumb') {
+              const poseIdx = cardState.mood < 0.16 ? 0 : cardState.mood < 0.44 ? 1 : cardState.mood < 0.78 ? 2 : 3;
+              drawTexKey = 'elder_pose_' + poseIdx;
+              if (st.lastPoseIdx !== poseIdx) {
+                st.lastPoseIdx = poseIdx;
+                st.boost = Math.max(st.boost, 0.56);
+                if (cardState.open > 0.65) {
+                  spawnSparkBurst(curX, curY + 0.18, st.z + 0.08, 16, 0, 0.52);
+                }
+              }
+            }
+            drawPlane(vp, drawTexKey, curX, curY, st.z, st.w * scaleX, st.h * scaleY, totalRot, 2, popVis, false, st.warmHL, false, timeSec);
 
             // Subtle pulsing warm beacon glow right at the spire tip of the left-hilltop telecom tower!
             if (st.id === 'tower_art') {
@@ -4037,7 +4050,7 @@
 
       // Load all key-visual WebP textures + official logotypes, then build cover & base inscription!
       if (webglReady) {
-        const keys = ['sky_pure', 'sun_sprite', 'mountains_layer', 'big_cloud', 'bridge', 'fg_clouds', 'airplane', 'horse', 'sheep', 'airplane_front_hull', 'leaf_tea', 'leaf_sprout', 'leaf_gold', 'leaf_maple', 'papercut_arch', 'tower_art', 'golden_tree', 'rhino_armor', 'rhino_chrome', 'elder_thumb'];
+        const keys = ['sky_pure', 'sun_sprite', 'mountains_layer', 'big_cloud', 'bridge', 'fg_clouds', 'airplane', 'horse', 'sheep', 'airplane_front_hull', 'leaf_tea', 'leaf_sprout', 'leaf_gold', 'leaf_maple', 'papercut_arch', 'tower_art', 'golden_tree', 'rhino_armor', 'rhino_chrome', 'elder_pose_0', 'elder_pose_1', 'elder_pose_2', 'elder_pose_3'];
         Promise.all([
           ...keys.map((k) => loadTexture(k, ASSETS[k])),
           loadImg(ASSETS.cover_hero),
