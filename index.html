@@ -2271,7 +2271,7 @@
         }
       `;
 
-      // --- Program 7: Crisp Radiant Golden Sun Starburst (陽光星芒 behind sun_sprite!) ---
+      // --- Program 7: Soft Painterly Golden Sun Starburst (溫柔繪本感落日星芒 behind sun_sprite!) ---
       const RAY_VS = `
         ${GLSL_PREC}
         attribute vec2 aCorner;
@@ -2304,22 +2304,20 @@
           float r = length(vP);
           if (r > 1.0) discard;
           float ang = atan(vP.y, vP.x);
-          // Crisp 8-point primary golden starburst spikes (slow graceful rotation)
-          float s1 = pow(abs(cos(ang * 4.0 + uTime * 0.055)), 14.0);
-          // Fine 16-point secondary shimmering sun rays
-          float s2 = pow(abs(cos(ang * 8.0 - uTime * 0.04 + 0.39)), 20.0);
-          // 4-point subtle diagonal lens-star diffraction flare
-          float crossStar = pow(abs(cos(ang * 2.0 + 0.7854 + uTime * 0.028)), 34.0);
-          // Warm luminous corona behind the sun disc
-          float core = exp(-r * 2.35) * 0.62;
-          float primarySpikes = s1 * exp(-r * 1.40) * (0.78 + uPulse * 0.45);
-          float fineSpikes = s2 * exp(-r * 1.85) * (0.44 + uPulse * 0.30);
-          float crossFlare = crossStar * exp(-r * 1.12) * (0.42 + uPulse * 0.35);
-          float ring = uPulse > 0.01 ? exp(-pow((r - (1.0 - uPulse) * 0.90) * 11.0, 2.0)) * uPulse * 0.65 : 0.0;
-          float edgeFade = smoothstep(1.0, 0.46, r);
-          float intensity = (core + primarySpikes + fineSpikes + crossFlare + ring) * edgeFade;
-          vec3 col = mix(vec3(1.0, 0.98, 0.85), vec3(1.0, 0.74, 0.38), clamp(r * 0.95, 0.0, 1.0));
-          gl_FragColor = vec4(col, clamp(intensity * uAlpha, 0.0, 1.0));
+          // Soft, hand-drawn painterly sunbeams (8 gently alternating warm rays, no harsh laser spikes)
+          float slowA = ang + uTime * 0.032;
+          float ray8 = pow(0.5 + 0.5 * cos(slowA * 8.0), 3.6);
+          float altLen = 0.72 + 0.28 * cos(slowA * 4.0);
+          float rayReach = clamp(r / altLen, 0.0, 1.0);
+          float softRays = ray8 * smoothstep(1.0, 0.24, rayReach) * smoothstep(0.14, 0.36, r) * (0.44 + uPulse * 0.28);
+          // Delicate warm inner glow right behind the sun disc
+          float innerGlow = exp(-r * 3.1) * 0.42;
+          // Gentle expanding ring only when tapped
+          float ring = uPulse > 0.01 ? exp(-pow((r - (1.0 - uPulse) * 0.88) * 10.0, 2.0)) * uPulse * 0.36 : 0.0;
+          float edgeFade = smoothstep(1.0, 0.55, r);
+          float a = clamp((innerGlow + softRays + ring) * edgeFade * uAlpha, 0.0, 0.72);
+          vec3 col = mix(vec3(1.0, 0.91, 0.68), vec3(1.0, 0.72, 0.54), clamp(r * 0.9, 0.0, 1.0));
+          gl_FragColor = vec4(col, a);
         }
       `;
 
@@ -3178,26 +3176,24 @@
         if (popVis > 0.01) {
           gl.depthMask(false);
 
-          // 3.0. Crisp Radiant Golden Sun Starburst (陽光星芒 behind the Sun, z = 0.24, additive blend!)
+          // 3.0. Soft Painterly Warm Sun Starburst (溫柔繪本感落日星芒 behind the Sun, z = 0.24)
           const sunY = 2.02 - cardState.mood * 1.48;
           const sunAlpha = popVis * Math.max(0, Math.min(1, (0.94 - cardState.mood) / 0.38));
           const sunPulse = 1.0 + Math.sin(timeSec * 1.15) * 0.036 + Math.sin(cardState.sunPulseBoost * Math.PI) * 0.14;
           if (sunAlpha > 0.01) {
-            gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
             gl.useProgram(rayProg);
             gl.uniformMatrix4fv(gl.getUniformLocation(rayProg, 'uVP'), false, vp);
             gl.uniform3f(gl.getUniformLocation(rayProg, 'uCenter'), -1.72, sunY, 0.24);
-            gl.uniform1f(gl.getUniformLocation(rayProg, 'uRadius'), 2.25 + Math.sin(timeSec * 1.15) * 0.08 + Math.sin(cardState.sunPulseBoost * Math.PI) * 0.50);
+            gl.uniform1f(gl.getUniformLocation(rayProg, 'uRadius'), 1.24 + Math.sin(timeSec * 1.05) * 0.04 + Math.sin(cardState.sunPulseBoost * Math.PI) * 0.28);
             gl.uniform1f(gl.getUniformLocation(rayProg, 'uOpen'), cardState.open);
             gl.uniform1f(gl.getUniformLocation(rayProg, 'uTime'), timeSec);
-            gl.uniform1f(gl.getUniformLocation(rayProg, 'uAlpha'), sunAlpha * 0.94);
+            gl.uniform1f(gl.getUniformLocation(rayProg, 'uAlpha'), sunAlpha * 0.68);
             gl.uniform1f(gl.getUniformLocation(rayProg, 'uPulse'), cardState.sunPulseBoost);
             const rLoc = gl.getAttribLocation(rayProg, 'aCorner');
             gl.bindBuffer(gl.ARRAY_BUFFER, quadBufs.corner);
             gl.enableVertexAttribArray(rLoc);
             gl.vertexAttribPointer(rLoc, 2, gl.FLOAT, false, 0, 0);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
-            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
             // Hand-Drawn Setting Sun with crimson streaks (z = 0.28)
             drawPlane(vp, 'sun_sprite', -1.72, sunY, 0.28, 1.38 * sunPulse, 0.92 * sunPulse, 0, 2, sunAlpha, false, 0.92, false, timeSec);
