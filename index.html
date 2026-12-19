@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>賞2026一抹紅霞・迎2027雲彩飛揚｜太平雲梯 歲末立體動畫邀請卡</title>
-  <meta name="description" content="誠摯邀請！2026.12.31 (四) 14:00–18:00 嘉義梅山・太平雲梯 雲梯入口廣場｜雲朵茶會・彩繪福燈・歲末音樂會。打開 3D 立體動畫電子邀請卡，一起賞一抹紅霞、迎雲彩飛揚！" />
+  <meta name="description" content="誠摯邀請！2026.12.31 (四) 14:00–18:00 嘉義梅山・太平雲梯 入口廣場｜雲朵茶會・彩繪福燈・歲末音樂會。打開 3D 立體動畫電子邀請卡，一起賞一抹紅霞、迎雲彩飛揚！" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="賞2026一抹紅霞・迎2027雲彩飛揚｜太平雲梯 歲末立體動畫邀請卡" />
-  <meta property="og:description" content="2026.12.31 (四) 14:00–18:00 太平雲梯 雲梯入口廣場｜雲朵茶會・彩繪福燈・歲末音樂會，誠摯邀請您共賞今年最後一抹紅霞！" />
+  <meta property="og:description" content="2026.12.31 (四) 14:00–18:00 嘉義梅山・太平雲梯 入口廣場｜雲朵茶會・彩繪福燈・歲末音樂會，誠摯邀請您共賞今年最後一抹紅霞！" />
   <meta property="og:image" content="https://taiping-sunset2026.pages.dev/og-preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <style>
@@ -1285,7 +1285,8 @@
         <h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">賞2026一抹紅霞・迎2027雲彩飛揚</h1>
         <img id="hud-title-logo" class="title-logo-hud" alt="賞2026一抹紅霞・迎2027雲彩飛揚" />
         <p class="prototype-note">
-          <span>嘉義梅山 · 太平雲梯 雲梯入口廣場</span><span class="note-sep"> ｜ </span><span class="note-sub">雲朵茶會・彩繪福燈・歲末音樂會</span>
+          嘉義梅山・太平雲梯 入口廣場<br />
+          <span class="note-sub">雲朵茶會・彩繪福燈・歲末音樂會</span>
         </p>
       </div>
 
@@ -1389,10 +1390,10 @@
           <img id="invite-title-logo" class="invite-logo-img" alt="賞2026一抹紅霞・迎2027雲彩飛揚" />
           <div class="invite-meta-grid">
             <span class="invite-date-big">2026.12.31 <span style="font-size:13px;font-weight:600;">(四) 14:00～18:00</span></span>
-            <span class="invite-place-pill">📍 太平雲梯 雲梯入口廣場</span>
+            <span class="invite-place-pill">📍 太平雲梯 入口廣場</span>
           </div>
           <p class="invite-prose">
-            謹訂於 2026 年 12 月 31 日（星期四）下午 2 時，假太平雲梯 雲梯入口廣場舉辦<strong>「雲朵茶會・彩繪福燈｜歲末音樂會」</strong>。<br />
+            謹訂於 2026 年 12 月 31 日（星期四）下午 2 時，假太平雲梯 入口廣場舉辦<strong>「雲朵茶會・彩繪福燈・歲末音樂會」</strong>。<br />
             邀您在雲梯上，送別今年最後一抹紅霞。敬請 撥冗蒞臨。
           </p>
         </div>
@@ -1543,10 +1544,45 @@
             });
             return;
           }
+          if (type === 'rocket') {
+            // Soft rising firework shell whistle
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now + 0.01);
+            osc.frequency.exponentialRampToValueAtTime(1180, now + 0.42);
+            g.gain.setValueAtTime(0.0001, now + 0.01);
+            g.gain.linearRampToValueAtTime(0.018, now + 0.08);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now + 0.01); osc.stop(now + 0.48);
+            return;
+          }
           if (type === 'firework') {
-            // Soft fairy-sparkle pop + shimmering triad
-            [783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
-              playBambooNote(f, now + i * 0.045, 0.028);
+            // Warm distant firework burst thump + sparkling high crackle
+            const sub = ctx.createOscillator();
+            const subG = ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(145, now + 0.01);
+            sub.frequency.exponentialRampToValueAtTime(42, now + 0.24);
+            subG.gain.setValueAtTime(0.0001, now + 0.01);
+            subG.gain.linearRampToValueAtTime(0.095, now + 0.025);
+            subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.30);
+            sub.connect(subG); subG.connect(ctx.destination);
+            sub.start(now + 0.01); sub.stop(now + 0.32);
+            // Filtered air-burst noise puff
+            const nLen = Math.floor(ctx.sampleRate * 0.36);
+            const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+            const nCh = nBuf.getChannelData(0);
+            for (let i = 0; i < nLen; i++) nCh[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nLen, 2.2);
+            const nSrc = ctx.createBufferSource(); nSrc.buffer = nBuf;
+            const nFlt = ctx.createBiquadFilter(); nFlt.type = 'bandpass'; nFlt.frequency.value = 950; nFlt.Q.value = 0.65;
+            const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.055, now + 0.01);
+            nSrc.connect(nFlt); nFlt.connect(nGain); nGain.connect(ctx.destination);
+            nSrc.start(now + 0.01);
+            // Delicate storybook crackle glints
+            [1174.66, 1567.98, 1760.0].forEach((f, i) => {
+              playBambooNote(f, now + 0.06 + i * 0.055 + Math.random() * 0.03, 0.016);
             });
             return;
           }
@@ -2214,7 +2250,28 @@
         }
       `;
 
-      // --- Program 7: Radiant Golden Sunset Halo & Crepuscular Sunbeams (behind sun_sprite!) ---
+      // --- Program 6B: Additive Luminous Firework Comet Streak Lines ---
+      const FW_LINE_VS = `
+        ${GLSL_PREC}
+        attribute vec3 aPos;
+        attribute vec4 aCol;
+        uniform mat4 uVP;
+        varying vec4 vCol;
+        void main() {
+          vCol = aCol;
+          gl_Position = uVP * vec4(aPos, 1.0);
+        }
+      `;
+
+      const FW_LINE_FS = `
+        ${GLSL_PREC}
+        varying vec4 vCol;
+        void main() {
+          gl_FragColor = vCol;
+        }
+      `;
+
+      // --- Program 7: Crisp Radiant Golden Sun Starburst (陽光星芒 behind sun_sprite!) ---
       const RAY_VS = `
         ${GLSL_PREC}
         attribute vec2 aCorner;
@@ -2247,15 +2304,22 @@
           float r = length(vP);
           if (r > 1.0) discard;
           float ang = atan(vP.y, vP.x);
-          float rays1 = 0.5 + 0.5 * sin(ang * 10.0 + uTime * 0.22);
-          float rays2 = 0.5 + 0.5 * sin(ang * 6.0 - uTime * 0.16 + 1.2);
-          float rayPattern = mix(rays1, rays2, 0.45);
-          float halo = exp(-r * 2.8) * 0.62;
-          float beam = exp(-r * 1.9) * pow(rayPattern, 1.6) * (0.34 + uPulse * 0.42);
-          float ring = uPulse > 0.01 ? exp(-pow((r - (1.0 - uPulse) * 0.92) * 10.0, 2.0)) * uPulse * 0.55 : 0.0;
-          float edgeFade = smoothstep(1.0, 0.62, r);
-          vec3 col = mix(vec3(1.0, 0.92, 0.68), vec3(1.0, 0.64, 0.44), r * 0.75);
-          gl_FragColor = vec4(col, (halo + beam + ring) * edgeFade * uAlpha);
+          // Crisp 8-point primary golden starburst spikes (slow graceful rotation)
+          float s1 = pow(abs(cos(ang * 4.0 + uTime * 0.055)), 14.0);
+          // Fine 16-point secondary shimmering sun rays
+          float s2 = pow(abs(cos(ang * 8.0 - uTime * 0.04 + 0.39)), 20.0);
+          // 4-point subtle diagonal lens-star diffraction flare
+          float crossStar = pow(abs(cos(ang * 2.0 + 0.7854 + uTime * 0.028)), 34.0);
+          // Warm luminous corona behind the sun disc
+          float core = exp(-r * 2.35) * 0.62;
+          float primarySpikes = s1 * exp(-r * 1.40) * (0.78 + uPulse * 0.45);
+          float fineSpikes = s2 * exp(-r * 1.85) * (0.44 + uPulse * 0.30);
+          float crossFlare = crossStar * exp(-r * 1.12) * (0.42 + uPulse * 0.35);
+          float ring = uPulse > 0.01 ? exp(-pow((r - (1.0 - uPulse) * 0.90) * 11.0, 2.0)) * uPulse * 0.65 : 0.0;
+          float edgeFade = smoothstep(1.0, 0.46, r);
+          float intensity = (core + primarySpikes + fineSpikes + crossFlare + ring) * edgeFade;
+          vec3 col = mix(vec3(1.0, 0.98, 0.85), vec3(1.0, 0.74, 0.38), clamp(r * 0.95, 0.0, 1.0));
+          gl_FragColor = vec4(col, clamp(intensity * uAlpha, 0.0, 1.0));
         }
       `;
 
@@ -2310,16 +2374,29 @@
        * 6. Initialize Buffers, Textures & Render Loop
        * =======================================================================*/
       let webglReady = false;
-      let cardProg, planeProg, propProg, leafProg, moteProg, sparkProg, rayProg, lanternProg;
+      let cardProg, planeProg, propProg, leafProg, moteProg, sparkProg, fwLineProg, rayProg, lanternProg;
       let cardMesh, leafMesh;
-      let cardBufs = {}, quadBufs = {}, leafBufs = {}, moteBuf, sparkBufs = {};
+      let cardBufs = {}, quadBufs = {}, leafBufs = {}, moteBuf, sparkBufs = {}, fwLineBufs = {};
       const textures = {};
       const MOTE_COUNT = 54;
-      const MAX_SPARKS = 480;
+      const MAX_SPARKS = 540;
       const sparkParticles = [];
       const sparkPosArr = new Float32Array(MAX_SPARKS * 3);
       const sparkColArr = new Float32Array(MAX_SPARKS * 4);
       const sparkSizeArr = new Float32Array(MAX_SPARKS);
+
+      // Realistic 3D Fireworks System (Rising Launch Shells + Spherical Burst Flash + Glowing Comet Trails!)
+      const MAX_FW_EMBERS = 640;
+      const MAX_FW_TRAIL_PTS = 8;
+      const MAX_FW_LINE_VERTS = (MAX_FW_EMBERS + 24) * (MAX_FW_TRAIL_PTS - 1) * 2;
+      const fwLinePosArr = new Float32Array(MAX_FW_LINE_VERTS * 3);
+      const fwLineColArr = new Float32Array(MAX_FW_LINE_VERTS * 4);
+      const fwHeadPosArr = new Float32Array((MAX_FW_EMBERS + 24) * 3);
+      const fwHeadColArr = new Float32Array((MAX_FW_EMBERS + 24) * 4);
+      const fwHeadSizeArr = new Float32Array(MAX_FW_EMBERS + 24);
+      const fireworkRockets = [];
+      const fireworkEmbers = [];
+      const fireworkFlashes = [];
 
       // Floating Sky Lanterns (彩繪福燈: ambient dusk lanterns + interactive bridge-released lanterns!)
       const LANTERN_TINTS = [
@@ -2383,16 +2460,111 @@
         }
       }
 
+      const REAL_FIREWORK_SCHEMES = [
+        // 0. Golden Chrysanthemum (warm gold + incandescent cream core)
+        { outer: [1.00, 0.80, 0.34], inner: [1.00, 0.96, 0.78], tip: [1.00, 0.56, 0.28] },
+        // 1. Sunset Coral & Sakura Peony (coral-red + rose-pink + gold core)
+        { outer: [1.00, 0.44, 0.46], inner: [1.00, 0.86, 0.52], tip: [1.00, 0.72, 0.82] },
+        // 2. Sky-Blue & Mint Crown (vivid sky cyan + warm pearl gold)
+        { outer: [0.46, 0.84, 1.00], inner: [1.00, 0.92, 0.60], tip: [0.68, 0.98, 0.82] },
+        // 3. Lavender Rose & Champagne Willow (violet-pink + champagne gold)
+        { outer: [0.92, 0.58, 1.00], inner: [1.00, 0.88, 0.58], tip: [1.00, 0.68, 0.74] },
+        // 4. Crimson Red & Gold Festival (festive New Year vermilion + bright gold)
+        { outer: [1.00, 0.36, 0.28], inner: [1.00, 0.86, 0.36], tip: [1.00, 0.68, 0.32] }
+      ];
+
+      function explodeFireworkShell(x, y, z, schemeIdx = -1, styleIdx = -1) {
+        const scheme = REAL_FIREWORK_SCHEMES[schemeIdx >= 0 ? schemeIdx % REAL_FIREWORK_SCHEMES.length : Math.floor(Math.random() * REAL_FIREWORK_SCHEMES.length)];
+        const style = styleIdx >= 0 ? (styleIdx % 4) : Math.floor(Math.random() * 4); // 0:chrysanthemum, 1:doubleRing, 2:willow, 3:sparklePeony
+
+        // Bright brief burst flash right at shell center!
+        fireworkFlashes.push({
+          x, y, z,
+          r: scheme.inner[0], g: scheme.inner[1], b: scheme.inner[2],
+          life: 0, maxLife: 0.26, radius: 0.72
+        });
+
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+        function addShell(count, speedBase, speedVar, colRGB, lifeBase, drag, grav, crackle) {
+          for (let i = 0; i < count; i++) {
+            if (fireworkEmbers.length >= MAX_FW_EMBERS) fireworkEmbers.shift();
+            const ny = 1 - ((i + 0.5) / count) * 2;
+            const rad = Math.sqrt(Math.max(0, 1 - ny * ny));
+            const theta = goldenAngle * i + (Math.random() - 0.5) * 0.14;
+            const dx = Math.cos(theta) * rad;
+            const dy = ny;
+            const dz = Math.sin(theta) * rad * 0.42; // gently flattened 3D depth to stay cleanly inside card stage
+            const spd = speedBase * (1 + (Math.random() - 0.5) * speedVar);
+            fireworkEmbers.push({
+              x, y, z,
+              vx: dx * spd, vy: dy * spd + 0.14, vz: dz * spd,
+              r: colRGB[0], g: colRGB[1], b: colRGB[2],
+              life: 0,
+              maxLife: lifeBase * (0.86 + Math.random() * 0.28),
+              drag,
+              grav,
+              crackle,
+              size: crackle ? 4.4 : 3.8,
+              trail: [{ x, y, z }],
+              trailTick: 0
+            });
+          }
+        }
+
+        if (style === 0) {
+          // Classic symmetrical Chrysanthemum with long sweeping trails
+          addShell(76, 2.45, 0.14, scheme.outer, 1.55, 2.15, 0.92, false);
+          addShell(24, 1.15, 0.18, scheme.inner, 1.15, 2.35, 0.82, true);
+        } else if (style === 1) {
+          // Double-Ring Peony (outer vibrant sphere + inner contrasting golden core)
+          addShell(62, 2.60, 0.10, scheme.outer, 1.50, 2.20, 0.90, false);
+          addShell(34, 1.48, 0.10, scheme.inner, 1.32, 2.15, 0.85, false);
+        } else if (style === 2) {
+          // Golden Weeping Willow (drooping luminous champagne rain trails!)
+          addShell(68, 2.20, 0.22, [1.00, 0.87, 0.50], 2.15, 1.85, 1.18, true);
+          addShell(22, 1.10, 0.20, scheme.tip, 1.40, 2.10, 0.95, false);
+        } else {
+          // Sparkling Crown Peony (multi-color crackle tips)
+          addShell(56, 2.40, 0.16, scheme.outer, 1.58, 2.10, 0.95, true);
+          addShell(30, 1.75, 0.16, scheme.tip, 1.42, 2.15, 0.92, true);
+        }
+        playChime('firework');
+      }
+
+      function launchRealFirework(tx, ty, tz, schemeIdx = -1, styleIdx = -1, instant = false) {
+        if (instant) {
+          explodeFireworkShell(tx, ty, tz, schemeIdx, styleIdx);
+          return;
+        }
+        const sx = tx + (Math.random() - 0.5) * 0.45;
+        const sy = 0.72 + Math.random() * 0.25;
+        const sz = tz;
+        const dur = 0.46 + Math.random() * 0.14;
+        fireworkRockets.push({
+          sx, sy, sz,
+          tx, ty, tz,
+          x: sx, y: sy, z: sz,
+          life: 0,
+          dur,
+          schemeIdx: schemeIdx >= 0 ? schemeIdx : Math.floor(Math.random() * REAL_FIREWORK_SCHEMES.length),
+          styleIdx: styleIdx >= 0 ? styleIdx : Math.floor(Math.random() * 4),
+          trail: [{ x: sx, y: sy, z: sz }],
+          trailTick: 0
+        });
+        playChime('rocket');
+      }
+
       function launchFireworkShow(burstCount = 3) {
+        const lanes = [-1.65, 0.15, 1.55, -0.75, 0.95];
         for (let b = 0; b < burstCount; b++) {
           setTimeout(() => {
             if (cardState.open < 0.5) return;
-            const fx = -1.9 + Math.random() * 3.8;
-            const fy = 2.05 + Math.random() * 1.15;
-            const fz = 0.65 + Math.random() * 0.85;
-            spawnSparkBurst(fx, fy, fz, 54, b + Math.floor(Math.random() * 4), 1.05);
-            playChime('firework');
-          }, b * 360);
+            const laneX = lanes[(b + Math.floor(Math.random() * lanes.length)) % lanes.length];
+            const fx = laneX + (Math.random() - 0.5) * 0.55;
+            const fy = 2.25 + Math.random() * 0.95;
+            const fz = 0.72 + Math.random() * 0.55;
+            launchRealFirework(fx, fy, fz, b + Math.floor(Math.random() * 5), b % 4, false);
+          }, b * 420);
         }
       }
 
@@ -2522,10 +2694,11 @@
         leafProg = createProgram(LEAF_VS, LEAF_FS);
         moteProg = createProgram(MOTE_VS, MOTE_FS);
         sparkProg = createProgram(SPARK_VS, SPARK_FS);
+        fwLineProg = createProgram(FW_LINE_VS, FW_LINE_FS);
         rayProg = createProgram(RAY_VS, RAY_FS);
         lanternProg = createProgram(LANTERN_VS, LANTERN_FS);
 
-        if (cardProg && planeProg && propProg && leafProg && moteProg && sparkProg && rayProg && lanternProg) {
+        if (cardProg && planeProg && propProg && leafProg && moteProg && sparkProg && fwLineProg && rayProg && lanternProg) {
           webglReady = true;
 
           cardMesh = buildCardBodyMesh();
@@ -2564,6 +2737,8 @@
           sparkBufs.pos = gl.createBuffer();
           sparkBufs.col = gl.createBuffer();
           sparkBufs.size = gl.createBuffer();
+          fwLineBufs.pos = gl.createBuffer();
+          fwLineBufs.col = gl.createBuffer();
 
           gl.enable(gl.DEPTH_TEST);
           gl.enable(gl.BLEND);
@@ -2674,7 +2849,7 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = '#277369';
         ctx.font = '600 20px "PingFang TC", "Noto Sans TC", sans-serif';
-        ctx.fillText('2026.12.31（四）14:00～18:00  ｜  太平雲梯 雲梯入口廣場', 512, 536);
+        ctx.fillText('2026.12.31（四）14:00～18:00  ｜  太平雲梯 入口廣場', 512, 536);
 
         ctx.fillStyle = '#7e6150';
         ctx.font = '500 16px "PingFang TC", "Noto Sans TC", sans-serif';
@@ -2735,7 +2910,7 @@
 
         ctx.fillStyle = '#203f59';
         ctx.font = '600 15px "PingFang TC", sans-serif';
-        ctx.fillText('📍 太平雲梯 雲梯入口廣場', 492, 476);
+        ctx.fillText('📍 太平雲梯 入口廣場', 492, 476);
 
         const tex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -2804,14 +2979,14 @@
           if (LANDMARK_STANDEES[i].boost > 0) LANDMARK_STANDEES[i].boost = Math.max(0, LANDMARK_STANDEES[i].boost - dt * 1.45);
         }
 
-        // Gentle automatic pastel fireworks in 18:00 Starlight Twilight mode!
+        // Gentle automatic high-altitude fireworks in 18:00 Starlight Twilight mode!
         if (cardState.open > 0.85 && cardState.mood >= 0.78) {
           cardState.autoFireworkTimer -= dt;
           if (cardState.autoFireworkTimer <= 0) {
-            cardState.autoFireworkTimer = 2.6 + Math.random() * 2.2;
-            const fx = -1.9 + Math.random() * 3.8;
-            const fy = 2.15 + Math.random() * 1.05;
-            spawnSparkBurst(fx, fy, 0.75 + Math.random() * 0.65, 44, -1, 0.95);
+            cardState.autoFireworkTimer = 2.3 + Math.random() * 1.8;
+            const fx = -1.75 + Math.random() * 3.5;
+            const fy = 2.35 + Math.random() * 0.85;
+            launchRealFirework(fx, fy, 0.78 + Math.random() * 0.45, -1, -1, false);
           }
         }
 
@@ -2896,7 +3071,57 @@
           if (lt.life >= lt.maxLife || lt.y > 3.75) burstLanterns.splice(i, 1);
         }
 
-        // Update firework & stardust particles
+        // Update firework rockets (rising glowing shells -> explode into spherical fireworks!)
+        for (let i = fireworkRockets.length - 1; i >= 0; i--) {
+          const rk = fireworkRockets[i];
+          rk.life += dt;
+          const t = Math.min(1.0, rk.life / rk.dur);
+          const ease = 1 - Math.pow(1 - t, 2.2);
+          rk.x = rk.sx + (rk.tx - rk.sx) * ease;
+          rk.y = rk.sy + (rk.ty - rk.sy) * ease;
+          rk.z = rk.sz + (rk.tz - rk.sz) * ease;
+          rk.trailTick += dt;
+          if (rk.trailTick >= 0.018) {
+            rk.trailTick = 0;
+            rk.trail.push({ x: rk.x, y: rk.y, z: rk.z });
+            if (rk.trail.length > MAX_FW_TRAIL_PTS) rk.trail.shift();
+          }
+          if (rk.life >= rk.dur) {
+            explodeFireworkShell(rk.tx, rk.ty, rk.tz, rk.schemeIdx, rk.styleIdx);
+            fireworkRockets.splice(i, 1);
+          }
+        }
+
+        // Update firework burst flashes
+        for (let i = fireworkFlashes.length - 1; i >= 0; i--) {
+          fireworkFlashes[i].life += dt;
+          if (fireworkFlashes[i].life >= fireworkFlashes[i].maxLife) fireworkFlashes.splice(i, 1);
+        }
+
+        // Update realistic firework embers (aerodynamic air drag + parabolic willow droop + trail history!)
+        for (let i = fireworkEmbers.length - 1; i >= 0; i--) {
+          const em = fireworkEmbers[i];
+          em.life += dt;
+          if (em.life >= em.maxLife) {
+            fireworkEmbers.splice(i, 1);
+            continue;
+          }
+          const dragMul = Math.exp(-dt * em.drag);
+          em.vx *= dragMul;
+          em.vy = em.vy * dragMul - em.grav * dt;
+          em.vz *= dragMul;
+          em.x += em.vx * dt;
+          em.y += em.vy * dt;
+          em.z += em.vz * dt;
+          em.trailTick += dt;
+          if (em.trailTick >= 0.022) {
+            em.trailTick = 0;
+            em.trail.push({ x: em.x, y: em.y, z: em.z });
+            if (em.trail.length > MAX_FW_TRAIL_PTS) em.trail.shift();
+          }
+        }
+
+        // Update stardust & landmark click sparkle particles
         for (let i = sparkParticles.length - 1; i >= 0; i--) {
           const sp = sparkParticles[i];
           sp.life += dt;
@@ -2953,24 +3178,26 @@
         if (popVis > 0.01) {
           gl.depthMask(false);
 
-          // 3.0. Radiant Golden Sunset Halo & Crepuscular Rays behind the Sun (z = 0.24)!
+          // 3.0. Crisp Radiant Golden Sun Starburst (陽光星芒 behind the Sun, z = 0.24, additive blend!)
           const sunY = 2.02 - cardState.mood * 1.48;
           const sunAlpha = popVis * Math.max(0, Math.min(1, (0.94 - cardState.mood) / 0.38));
           const sunPulse = 1.0 + Math.sin(timeSec * 1.15) * 0.036 + Math.sin(cardState.sunPulseBoost * Math.PI) * 0.14;
           if (sunAlpha > 0.01) {
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
             gl.useProgram(rayProg);
             gl.uniformMatrix4fv(gl.getUniformLocation(rayProg, 'uVP'), false, vp);
             gl.uniform3f(gl.getUniformLocation(rayProg, 'uCenter'), -1.72, sunY, 0.24);
-            gl.uniform1f(gl.getUniformLocation(rayProg, 'uRadius'), 1.85 + Math.sin(cardState.sunPulseBoost * Math.PI) * 0.45);
+            gl.uniform1f(gl.getUniformLocation(rayProg, 'uRadius'), 2.25 + Math.sin(timeSec * 1.15) * 0.08 + Math.sin(cardState.sunPulseBoost * Math.PI) * 0.50);
             gl.uniform1f(gl.getUniformLocation(rayProg, 'uOpen'), cardState.open);
             gl.uniform1f(gl.getUniformLocation(rayProg, 'uTime'), timeSec);
-            gl.uniform1f(gl.getUniformLocation(rayProg, 'uAlpha'), sunAlpha * 0.78);
+            gl.uniform1f(gl.getUniformLocation(rayProg, 'uAlpha'), sunAlpha * 0.94);
             gl.uniform1f(gl.getUniformLocation(rayProg, 'uPulse'), cardState.sunPulseBoost);
             const rLoc = gl.getAttribLocation(rayProg, 'aCorner');
             gl.bindBuffer(gl.ARRAY_BUFFER, quadBufs.corner);
             gl.enableVertexAttribArray(rLoc);
             gl.vertexAttribPointer(rLoc, 2, gl.FLOAT, false, 0, 0);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
             // Hand-Drawn Setting Sun with crimson streaks (z = 0.28)
             drawPlane(vp, 'sun_sprite', -1.72, sunY, 0.28, 1.38 * sunPulse, 0.92 * sunPulse, 0, 2, sunAlpha, false, 0.92, false, timeSec);
@@ -3294,6 +3521,119 @@
             gl.drawArrays(gl.POINTS, 0, sc);
           }
 
+          // Render REAL high-altitude Fireworks (additive burst flash + luminous comet streak trails + incandescent heads!)
+          if (fireworkFlashes.length > 0 || fireworkRockets.length > 0 || fireworkEmbers.length > 0) {
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            // 1. Brief radiant shell burst flash
+            if (fireworkFlashes.length > 0) {
+              gl.useProgram(rayProg);
+              gl.uniformMatrix4fv(gl.getUniformLocation(rayProg, 'uVP'), false, vp);
+              gl.uniform1f(gl.getUniformLocation(rayProg, 'uOpen'), cardState.open);
+              gl.uniform1f(gl.getUniformLocation(rayProg, 'uTime'), timeSec * 2.0);
+              const rLoc = gl.getAttribLocation(rayProg, 'aCorner');
+              gl.bindBuffer(gl.ARRAY_BUFFER, quadBufs.corner);
+              gl.enableVertexAttribArray(rLoc);
+              gl.vertexAttribPointer(rLoc, 2, gl.FLOAT, false, 0, 0);
+              for (let i = 0; i < fireworkFlashes.length; i++) {
+                const fl = fireworkFlashes[i];
+                const p = fl.life / fl.maxLife;
+                const fa = Math.pow(1 - p, 1.8);
+                gl.uniform3f(gl.getUniformLocation(rayProg, 'uCenter'), fl.x, fl.y, fl.z);
+                gl.uniform1f(gl.getUniformLocation(rayProg, 'uRadius'), fl.radius * (0.35 + p * 0.95));
+                gl.uniform1f(gl.getUniformLocation(rayProg, 'uAlpha'), fa * 0.85);
+                gl.uniform1f(gl.getUniformLocation(rayProg, 'uPulse'), 1.0 - p);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+              }
+            }
+
+            // 2. Build luminous tapered comet streak lines (gl.LINES) + pinpoint incandescent heads
+            let vIdx = 0;
+            let hIdx = 0;
+            const pushStreak = (pts, r, g, b, alphaHead, tailFade) => {
+              const len = pts.length;
+              if (len < 2) return;
+              for (let k = 0; k < len - 1; k++) {
+                if (vIdx + 2 > MAX_FW_LINE_VERTS) break;
+                const a0 = Math.pow(k / (len - 1), 1.65) * alphaHead * tailFade;
+                const a1 = Math.pow((k + 1) / (len - 1), 1.65) * alphaHead;
+                const p0 = pts[k], p1 = pts[k + 1];
+                const hot1 = (k + 1 === len - 1) ? 0.55 : 0.15;
+                fwLinePosArr[vIdx * 3 + 0] = p0.x; fwLinePosArr[vIdx * 3 + 1] = p0.y; fwLinePosArr[vIdx * 3 + 2] = p0.z;
+                fwLineColArr[vIdx * 4 + 0] = r; fwLineColArr[vIdx * 4 + 1] = g; fwLineColArr[vIdx * 4 + 2] = b; fwLineColArr[vIdx * 4 + 3] = a0;
+                vIdx++;
+                fwLinePosArr[vIdx * 3 + 0] = p1.x; fwLinePosArr[vIdx * 3 + 1] = p1.y; fwLinePosArr[vIdx * 3 + 2] = p1.z;
+                fwLineColArr[vIdx * 4 + 0] = Math.min(1, r + hot1); fwLineColArr[vIdx * 4 + 1] = Math.min(1, g + hot1); fwLineColArr[vIdx * 4 + 2] = Math.min(1, b + hot1); fwLineColArr[vIdx * 4 + 3] = a1;
+                vIdx++;
+              }
+            };
+
+            for (let i = 0; i < fireworkRockets.length; i++) {
+              const rk = fireworkRockets[i];
+              const pts = rk.trail.concat([{ x: rk.x, y: rk.y, z: rk.z }]);
+              pushStreak(pts, 1.0, 0.88, 0.56, 0.92, 0.75);
+              fwHeadPosArr[hIdx * 3 + 0] = rk.x; fwHeadPosArr[hIdx * 3 + 1] = rk.y; fwHeadPosArr[hIdx * 3 + 2] = rk.z;
+              fwHeadColArr[hIdx * 4 + 0] = 1.0; fwHeadColArr[hIdx * 4 + 1] = 0.96; fwHeadColArr[hIdx * 4 + 2] = 0.78; fwHeadColArr[hIdx * 4 + 3] = 1.0;
+              fwHeadSizeArr[hIdx] = 7.0 * dpr;
+              hIdx++;
+            }
+
+            for (let i = 0; i < fireworkEmbers.length; i++) {
+              const em = fireworkEmbers[i];
+              const prog = em.life / em.maxLife;
+              let fade = prog < 0.08 ? (prog / 0.08) : Math.pow(1 - (prog - 0.08) / 0.92, 1.55);
+              let twinkle = 1.0;
+              if (em.crackle && prog > 0.52) {
+                twinkle = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(timeSec * 34.0 + i * 5.7), 2.0);
+              } else if (prog > 0.65) {
+                twinkle = 0.65 + 0.35 * Math.sin(timeSec * 18.0 + i * 3.1);
+              }
+              const a = fade * twinkle;
+              if (a < 0.02) continue;
+              const pts = em.trail.concat([{ x: em.x, y: em.y, z: em.z }]);
+              pushStreak(pts, em.r, em.g, em.b, a * 0.95, 0.85);
+              fwHeadPosArr[hIdx * 3 + 0] = em.x; fwHeadPosArr[hIdx * 3 + 1] = em.y; fwHeadPosArr[hIdx * 3 + 2] = em.z;
+              fwHeadColArr[hIdx * 4 + 0] = Math.min(1, em.r + 0.38); fwHeadColArr[hIdx * 4 + 1] = Math.min(1, em.g + 0.38); fwHeadColArr[hIdx * 4 + 2] = Math.min(1, em.b + 0.38); fwHeadColArr[hIdx * 4 + 3] = a;
+              fwHeadSizeArr[hIdx] = em.size * (1.25 - prog * 0.55) * dpr * (em.crackle && prog > 0.55 ? (0.7 + twinkle * 0.75) : 1.0);
+              hIdx++;
+            }
+
+            if (vIdx > 0) {
+              gl.useProgram(fwLineProg);
+              gl.uniformMatrix4fv(gl.getUniformLocation(fwLineProg, 'uVP'), false, vp);
+              const lPos = gl.getAttribLocation(fwLineProg, 'aPos');
+              const lCol = gl.getAttribLocation(fwLineProg, 'aCol');
+              gl.bindBuffer(gl.ARRAY_BUFFER, fwLineBufs.pos);
+              gl.bufferData(gl.ARRAY_BUFFER, fwLinePosArr.subarray(0, vIdx * 3), gl.DYNAMIC_DRAW);
+              gl.enableVertexAttribArray(lPos); gl.vertexAttribPointer(lPos, 3, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, fwLineBufs.col);
+              gl.bufferData(gl.ARRAY_BUFFER, fwLineColArr.subarray(0, vIdx * 4), gl.DYNAMIC_DRAW);
+              gl.enableVertexAttribArray(lCol); gl.vertexAttribPointer(lCol, 4, gl.FLOAT, false, 0, 0);
+              gl.drawArrays(gl.LINES, 0, vIdx);
+            }
+
+            if (hIdx > 0) {
+              gl.useProgram(sparkProg);
+              gl.uniformMatrix4fv(gl.getUniformLocation(sparkProg, 'uVP'), false, vp);
+              const sPos = gl.getAttribLocation(sparkProg, 'aPos');
+              const sCol = gl.getAttribLocation(sparkProg, 'aCol');
+              const sSz  = gl.getAttribLocation(sparkProg, 'aSize');
+              gl.bindBuffer(gl.ARRAY_BUFFER, sparkBufs.pos);
+              gl.bufferData(gl.ARRAY_BUFFER, fwHeadPosArr.subarray(0, hIdx * 3), gl.DYNAMIC_DRAW);
+              gl.enableVertexAttribArray(sPos); gl.vertexAttribPointer(sPos, 3, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, sparkBufs.col);
+              gl.bufferData(gl.ARRAY_BUFFER, fwHeadColArr.subarray(0, hIdx * 4), gl.DYNAMIC_DRAW);
+              gl.enableVertexAttribArray(sCol); gl.vertexAttribPointer(sCol, 4, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, sparkBufs.size);
+              gl.bufferData(gl.ARRAY_BUFFER, fwHeadSizeArr.subarray(0, hIdx), gl.DYNAMIC_DRAW);
+              gl.enableVertexAttribArray(sSz); gl.vertexAttribPointer(sSz, 1, gl.FLOAT, false, 0, 0);
+              gl.drawArrays(gl.POINTS, 0, hIdx);
+            }
+
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          }
+
           gl.depthMask(true);
         }
       }
@@ -3388,11 +3728,10 @@
             spawnSparkBurst(-1.72, 2.02 - cardState.mood * 1.48, 0.45, 34, 3, 0.78);
             playChime('sun');
           } else if (cardState.mood >= 0.55 && e.clientY > window.innerHeight * 0.22 && e.clientY < window.innerHeight * 0.62) {
-            // Silent magical Easter egg: tapping open dusk/night sky blooms a pastel firework!
+            // Silent magical Easter egg: tapping open dusk/night sky blooms a real spherical firework right at the tap!
             const nx = (e.clientX / window.innerWidth - 0.5) * 4.4;
-            const ny = 1.7 + (0.62 - e.clientY / window.innerHeight) * 3.8;
-            spawnSparkBurst(nx, Math.max(1.8, Math.min(3.2, ny)), 0.85, 48, -1, 0.98);
-            playChime('firework');
+            const ny = 1.85 + (0.62 - e.clientY / window.innerHeight) * 3.4;
+            launchRealFirework(nx, Math.max(1.9, Math.min(3.25, ny)), 0.85, -1, -1, true);
           }
         }
       }
@@ -3655,7 +3994,7 @@
             ctx.drawImage(cachedLightLogoImg, pad, pad, lw, lh);
             ctx.fillStyle = 'rgba(245, 198, 107, 0.95)';
             ctx.font = `500 ${Math.round(out.width * 0.013)}px "PingFang TC", sans-serif`;
-            ctx.fillText('2026.12.31 (四) 14:00–18:00 ｜ 太平雲梯 雲梯入口廣場 ｜ 雲朵茶會・彩繪福燈｜歲末音樂會', pad, pad + lh + Math.round(out.width * 0.02));
+            ctx.fillText('2026.12.31 (四) 14:00–18:00 ｜ 嘉義梅山・太平雲梯 入口廣場 ｜ 雲朵茶會・彩繪福燈・歲末音樂會', pad, pad + lh + Math.round(out.width * 0.02));
           } else {
             ctx.fillStyle = '#fffaf0';
             ctx.font = `600 ${Math.round(out.width * 0.025)}px "Songti TC", "Noto Serif TC", Georgia, serif`;
@@ -3684,7 +4023,7 @@
           'DTSTART:20261231T060000Z',
           'DTEND:20261231T100000Z',
           'SUMMARY:賞2026一抹紅霞・迎2027雲彩飛揚｜雲朵茶會・彩繪福燈・歲末音樂會',
-          'LOCATION:嘉義縣梅山鄉太平雲梯 雲梯入口廣場',
+          'LOCATION:嘉義縣梅山鄉太平雲梯 入口廣場',
           'DESCRIPTION:誠摯邀請！14:00報到、14:30彩繪福燈與雲朵茶會、15:10台灣竹樂團第一場、16:30長官貴賓致詞、17:00祈福送舊（日落約17:20，17:10竹樂團第二場）。活動免門票自由入場，上雲梯需另購票。',
           'END:VEVENT',
           'END:VCALENDAR'
