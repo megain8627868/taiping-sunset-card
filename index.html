@@ -410,62 +410,133 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      padding: 12px 16px clamp(16px, 2.8vw, 24px);
+      gap: 9px;
+      padding: 8px 14px max(14px, env(safe-area-inset-bottom));
     }
 
     .mood-bar {
       pointer-events: auto;
+      width: min(376px, calc(100vw - 24px));
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 15px 9px;
+      border-radius: 20px;
+      background: rgba(30, 22, 39, 0.82);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+      font-size: 12px;
+      color: var(--cream-soft);
+      touch-action: none;
+    }
+
+    .mood-header {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mood-header label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
       font-size: 12px;
       color: var(--cream-soft);
     }
 
-    .mood-bar label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      font-size: 12px;
-    }
-
-    .mood-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: clamp(110px, 24vw, 180px);
-      height: 4px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #98d2ff 0%, #f9be7c 32%, #e87a6c 66%, #4b4a8a 100%);
-      outline: none;
-      cursor: pointer;
-    }
-
-    .mood-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: var(--cream);
-      border: 2px solid var(--gold);
-      box-shadow: 0 0 10px rgba(245, 198, 107, 0.75);
-      cursor: pointer;
-    }
-
     .mood-label-tag {
-      min-width: 64px;
-      text-align: right;
       font-size: 12px;
       color: var(--gold);
-      font-weight: 500;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .mood-track-hitbox {
+      position: relative;
+      width: 100%;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .mood-track-rail {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #98d2ff 0%, #f9be7c 32%, #e87a6c 66%, #4b4a8a 100%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .mood-thumb {
+      position: absolute;
+      top: 50%;
+      left: 25%;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 2px 12px rgba(245, 198, 107, 0.85), 0 0 0 4px rgba(245, 198, 107, 0.16);
+      transform: translate(-50%, -50%) scale(1);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      pointer-events: none;
+    }
+
+    .mood-track-hitbox.scrubbing .mood-thumb {
+      transform: translate(-50%, -50%) scale(1.16);
+      box-shadow: 0 3px 16px rgba(245, 198, 107, 0.95), 0 0 0 7px rgba(245, 198, 107, 0.24);
+    }
+
+    .mood-slider-sr {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .mood-stops {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 1px;
+    }
+
+    .mood-stop-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: rgba(255, 244, 224, 0.06);
+      color: var(--cream-muted);
+      border-radius: 999px;
+      padding: 5px 4px;
+      font-size: 11px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .mood-stop-btn:hover {
+      background: rgba(255, 244, 224, 0.13);
+      color: var(--cream);
+    }
+
+    .mood-stop-btn.active {
+      background: rgba(245, 198, 107, 0.2);
+      border-color: rgba(245, 198, 107, 0.5);
+      color: var(--gold);
+      font-weight: 600;
     }
 
     .action-dock {
@@ -1139,8 +1210,31 @@
     #open-prompt.visible { opacity: 1; visibility: visible; }
 
     @media (max-width: 640px) {
-      .hud-top { gap: 8px; }
-      .brand-block { max-width: calc(100% - 54px); }
+      .hud-top {
+        gap: 8px;
+        padding: max(10px, env(safe-area-inset-top)) 14px 8px;
+      }
+      .brand-block { max-width: calc(100% - 50px); }
+      .location-pill {
+        padding: 4px 10px;
+        gap: 6px;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+      .location-pill .pill-en { display: none; }
+      .title-logo-hud {
+        width: min(210px, 56vw);
+        margin: 6px 0 3px;
+      }
+      .prototype-note {
+        font-size: 11px;
+        line-height: 1.42;
+      }
+      .prototype-note .note-sep { display: none; }
+      .prototype-note .note-sub { display: block; opacity: 0.88; }
+      .menu-trigger-btn { width: 38px; height: 38px; }
+      .cta-primary { padding: 10px 22px; font-size: 13.5px; }
       .sheet-panel { right: 10px; left: 10px; bottom: 10px; width: auto; max-height: 82vh; }
     }
   </style>
@@ -1184,14 +1278,14 @@
       <div class="brand-block">
         <div class="location-pill">
           <span class="location-dot"></span>
-          <span>誠摯邀請 INVITATION</span>
+          <span>誠摯邀請<span class="pill-en"> INVITATION</span></span>
           <span style="opacity:0.55;">|</span>
           <span>2026.12.31 (四) 14:00–18:00</span>
         </div>
         <h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">賞2026一抹紅霞・迎2027雲彩飛揚</h1>
         <img id="hud-title-logo" class="title-logo-hud" alt="賞2026一抹紅霞・迎2027雲彩飛揚" />
         <p class="prototype-note">
-          嘉義梅山 · 太平雲梯 雲梯入口廣場 ｜ 雲朵茶會・彩繪福燈・歲末音樂會
+          <span>嘉義梅山 · 太平雲梯 雲梯入口廣場</span><span class="note-sep"> ｜ </span><span class="note-sub">雲朵茶會・彩繪福燈・歲末音樂會</span>
         </p>
       </div>
 
@@ -1250,12 +1344,25 @@
     <div id="toast" role="status" aria-live="polite"></div>
 
     <footer class="hud-bottom">
-      <div class="mood-bar">
-        <label for="sunset-slider">
-          <span>☀ 活動時刻</span>
-        </label>
-        <input id="sunset-slider" class="mood-slider" type="range" min="0" max="100" value="25" aria-label="預覽14:00至18:00活動天色" />
-        <span class="mood-label-tag" id="mood-tag">17:20 紅霞夕照</span>
+      <div class="mood-bar" id="mood-bar">
+        <div class="mood-header">
+          <label for="sunset-slider">
+            <span>☀ 活動時刻</span>
+          </label>
+          <span class="mood-label-tag" id="mood-tag">17:20 紅霞夕照</span>
+        </div>
+        <div class="mood-track-hitbox" id="mood-track-hitbox" role="presentation">
+          <div class="mood-track-rail">
+            <div class="mood-thumb" id="mood-thumb"></div>
+          </div>
+          <input id="sunset-slider" class="mood-slider-sr" type="range" min="0" max="100" value="25" aria-label="預覽14:00至18:00活動天色" />
+        </div>
+        <div class="mood-stops" role="group" aria-label="快速切換活動時刻">
+          <button type="button" class="mood-stop-btn" data-mood-val="6">14:30 晴空</button>
+          <button type="button" class="mood-stop-btn active" data-mood-val="25">17:20 紅霞</button>
+          <button type="button" class="mood-stop-btn" data-mood-val="62">17:40 暮色</button>
+          <button type="button" class="mood-stop-btn" data-mood-val="95">18:00 星夜</button>
+        </div>
       </div>
 
       <div class="action-dock">
@@ -2478,7 +2585,11 @@
         canvas.height = Math.floor(h * dpr);
         gl.viewport(0, 0, canvas.width, canvas.height);
         const aspect = w / Math.max(h, 1);
-        const baseDist = Math.max(9.0, Math.min(16.0, 10.6 / Math.max(aspect, 0.54)));
+        const tanHalfV = Math.tan(19 * Math.PI / 180);
+        const tanHalfH = tanHalfV * aspect;
+        const fitWidthDist = (3.42 / Math.max(tanHalfH, 0.14)) + 1.85;
+        const baseDist = Math.max(9.4, Math.min(23.5, fitWidthDist));
+        camera.center[1] = aspect < 0.78 ? 1.48 : 1.62;
         if (!userHasZoomed) camera.targetDist = baseDist;
       }
       window.addEventListener('resize', resizeCanvas);
@@ -3226,7 +3337,7 @@
           const pts = Array.from(activePointers.values());
           const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           if (lastPinchDist !== null) {
-            camera.targetDist = Math.max(5.2, Math.min(16.0, camera.targetDist + (lastPinchDist - dist) * 0.016));
+            camera.targetDist = Math.max(5.2, Math.min(26.0, camera.targetDist + (lastPinchDist - dist) * 0.020));
             userHasZoomed = true;
           }
           lastPinchDist = dist; dragMoved += 10; return;
@@ -3290,7 +3401,7 @@
       canvas.addEventListener('pointercancel', endPointer);
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
-        camera.targetDist = Math.max(5.2, Math.min(16.0, camera.targetDist + e.deltaY * 0.005));
+        camera.targetDist = Math.max(5.2, Math.min(26.0, camera.targetDist + e.deltaY * 0.005));
         userHasZoomed = true;
       }, { passive: false });
       canvas.addEventListener('dblclick', resetCameraView);
@@ -3469,11 +3580,62 @@
       }
       syncAppBackdrop(0.25);
 
-      sunsetSlider.addEventListener('input', () => {
-        const v = Number(sunsetSlider.value) / 100;
+      const moodTrackHitbox = document.getElementById('mood-track-hitbox');
+      const moodThumb = document.getElementById('mood-thumb');
+      const moodStopBtns = document.querySelectorAll('.mood-stop-btn');
+
+      function applyMoodPercent(pct) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        sunsetSlider.value = String(clamped);
+        moodThumb.style.left = clamped + '%';
+        const v = clamped / 100;
         cardState.targetMood = v;
         syncAppBackdrop(v);
-        moodTag.textContent = v < 0.16 ? '14:30 茶會晴空' : v < 0.44 ? '17:20 紅霞夕照' : v < 0.78 ? '17:40 暮色音樂會' : '18:00 星夜點燈';
+        const activeIdx = v < 0.16 ? 0 : v < 0.44 ? 1 : v < 0.78 ? 2 : 3;
+        moodTag.textContent = ['14:30 茶會晴空', '17:20 紅霞夕照', '17:40 暮色音樂會', '18:00 星夜點燈'][activeIdx];
+        moodStopBtns.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
+      }
+      applyMoodPercent(25);
+
+      sunsetSlider.addEventListener('input', () => applyMoodPercent(Number(sunsetSlider.value)));
+
+      // Butter-smooth touch & mouse scrubbing anywhere along the generous 36px-tall bar (zero missed thumb!)
+      let isScrubbingMood = false;
+      function scrubMoodFromClientX(clientX) {
+        const rect = moodTrackHitbox.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        applyMoodPercent(pct);
+      }
+      moodTrackHitbox.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        isScrubbingMood = true;
+        moodTrackHitbox.classList.add('scrubbing');
+        try { moodTrackHitbox.setPointerCapture(e.pointerId); } catch (err) {}
+        scrubMoodFromClientX(e.clientX);
+      });
+      moodTrackHitbox.addEventListener('pointermove', (e) => {
+        if (!isScrubbingMood) return;
+        e.stopPropagation();
+        e.preventDefault();
+        scrubMoodFromClientX(e.clientX);
+      });
+      function endMoodScrub(e) {
+        if (!isScrubbingMood) return;
+        isScrubbingMood = false;
+        moodTrackHitbox.classList.remove('scrubbing');
+        try { moodTrackHitbox.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      moodTrackHitbox.addEventListener('pointerup', endMoodScrub);
+      moodTrackHitbox.addEventListener('pointercancel', endMoodScrub);
+
+      // One-tap preset buttons so mobile users can also switch times with a single thumb tap!
+      moodStopBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          applyMoodPercent(Number(btn.getAttribute('data-mood-val')));
+        });
       });
 
       btnSnapshot.addEventListener('click', () => {
